@@ -1,0 +1,10 @@
+id: sf1005p
+product: TP-Link TL-SF1005P (39 mm version)
+kind: product
+link: https://www.tp-link.com/us/business-networking/poe-switch/tl-sf1005p/
+spacing: 39
+screw: M3.5
+wall_t: 1.5
+basis: manual
+size_source: https://static.tp-link.com/upload/manual/2024/202405/20240531/Wall-Mounting%20Guide_20240530.pdf
+notes: An older guide lists 52 mm

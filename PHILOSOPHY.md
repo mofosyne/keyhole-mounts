@@ -1,0 +1,40 @@
+# Philosophy
+
+What this project is for, and how to decide whether something belongs in it.
+
+## Purpose
+
+Help people hang things that have keyhole slots, without guessing where the holes go and, where possible, without drilling.
+
+## In scope
+
+- Mounts whose front is a keyhole post, in a row or in a ring
+- Guides for putting screws in the right place for a keyhole
+- Measured keyhole sizes for real things, whether bought or 3D printed
+
+## Out of scope
+
+- Holders, cradles, shelves and brackets that do not use a keyhole
+- Copies of the things being hung. We link to them instead
+- Backs that other projects already do well, such as Skadis, honeycomb and pegboard. We link to those too
+- Anything where falling could hurt someone: heavy items, anything over a bed or cot, safety gear, and power boards on adhesive strips
+- A shop, accounts, ads or tracking
+
+## Principles
+
+1. **Honest data beats more data.** Say where every size came from. A size from a manual is not a tested fit, and a guess is labelled as one. Leave a field blank rather than invent it.
+2. **Failed fits are welcome.** "It did not fit" is as useful as "it did".
+3. **One design, many products.** There is one `.scad`. A new product is a new `.rec` file, not a new model. Add a setting only when a real product needs it.
+4. **Data flows one way.** Records, then presets, then files and pages. Nothing generated is edited by hand.
+5. **Small enough to read.** Plain OpenSCAD, one Python script with no packages, static pages. Someone should be able to understand all of it in one sitting.
+6. **Useful without the website.** The `.scad` and the recfiles work on their own.
+7. **Easy to contribute to.** Reporting a fit should take two minutes and need no knowledge of git.
+
+## Adding something new
+
+Ask in this order:
+
+1. Does it hang on a keyhole? If not, it belongs elsewhere.
+2. Can it be a `.rec` file? Then it is just data, so add it.
+3. Can it be a setting in the existing `.scad`? Only if a real product needs it.
+4. Is it a new back, such as magnets? Open an issue first, and say who needs it and why existing projects do not cover it.

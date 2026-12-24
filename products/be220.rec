@@ -1,0 +1,9 @@
+id: be220
+product: TP-Link Archer BE220 v1
+kind: product
+link: https://www.tp-link.com/my/products/details/archer-be220.html
+spacing: 113
+screw: M3.5
+wall_t: 5.7
+basis: manual
+size_source: https://www.tp-link.com/us/document/110411/

@@ -1,0 +1,53 @@
+name: Add a product or report a fit
+description: Share measurements, or tell us whether a mount or guide fitted
+title: "[product] "
+body:
+  - type: input
+    id: product
+    attributes:
+      label: Product and hardware version
+      description: The version is usually on the label, such as "V9.0"
+    validations:
+      required: true
+  - type: input
+    id: spacing
+    attributes:
+      label: Keyhole arrangement
+      description: Two side by side, such as "125 mm apart". Or a ring, such as "3 on a 71 mm circle", measured through the keyhole centres
+    validations:
+      required: true
+  - type: input
+    id: hole
+    attributes:
+      label: Round opening diameter (mm)
+  - type: input
+    id: slot
+    attributes:
+      label: Slot width (mm)
+  - type: input
+    id: slot_len
+    attributes:
+      label: Centre of the round opening to the far end of the slot (mm)
+  - type: input
+    id: wall
+    attributes:
+      label: Thickness of the wall the keyhole is cut in (mm)
+  - type: input
+    id: standoff
+    attributes:
+      label: Room needed behind it for cables (mm)
+  - type: dropdown
+    id: printed
+    attributes:
+      label: Did you print it?
+      options:
+        - Not printed, measurements only
+        - Printed and it fits
+        - Printed and it does not fit
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: What you changed, how long it has been hanging, a photo, or a link to the manual

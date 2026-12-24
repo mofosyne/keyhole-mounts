@@ -1,0 +1,8 @@
+id: sg116
+product: TP-Link TL-SG116
+kind: product
+spacing: 200
+screw: M3.5
+wall_t: 1.5
+basis: manual
+size_source: https://static.tp-link.com/upload/manual/2023/202304/20230411/7106509649_TL-SG108(UN)_IG.pdf

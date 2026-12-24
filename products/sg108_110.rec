@@ -1,0 +1,9 @@
+id: sg108_110
+product: TP-Link TL-SG108 (110 mm version)
+kind: product
+spacing: 110
+screw: M3.5
+wall_t: 1.5
+basis: manual
+size_source: https://www.officestationery.co.uk/documents/31199-EXR8TPTLSG108S.pdf
+notes: Earlier hardware versions

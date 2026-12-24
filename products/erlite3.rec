@@ -1,0 +1,9 @@
+id: erlite3
+product: Ubiquiti EdgeRouter Lite
+kind: product
+spacing: 100
+screw: M3
+wall_t: 2.5
+basis: manual
+size_source: https://dl.ubnt.com/guides/edgemax/EdgeRouter_Lite_UG.pdf
+notes: Manual supplies M2.9 screws
