@@ -24,3 +24,5 @@ nav [aria-current] { color: inherit; font-weight: 600; text-decoration: none }
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem; padding: 0; list-style: none }
 .cards li { border: 1px solid var(--line); border-radius: .5rem; padding: 1rem }
 .cards img { width: 100%; height: auto; aspect-ratio: 4 / 3 }
+.button { display: inline-block; padding: .7rem 1.2rem; margin-bottom: .3rem; border-radius: .4rem; background: #2b62a8; color: #fff; font-weight: 600; text-decoration: none }
+.button:hover { background: #1f4c86 }

@@ -258,10 +258,15 @@ search.oninput = maker.oninput = () => document.querySelectorAll("tbody tr").for
 """, here="./")
 
 
-def downloads(p, what):
-    name = f"{p['id']}-{what}"
-    return (f'<a href="{name}.3mf" download>3MF for PrusaSlicer</a> ({WALLS} walls already set), '
-            f'<a href="{name}.stl" download>STL</a> (any slicer) or <a href="{name}.scad" download>.scad</a> (to change it)')
+def button(p, what, name):
+    return (f'<p><a class="button" href="{p["id"]}-{what}.3mf" download>Download the {name} (3MF)</a>'
+            f'<small>For PrusaSlicer, with {WALLS} walls already set. In another slicer, set {WALLS} walls yourself.</small></p>')
+
+
+def others(p, what, *kinds):
+    """Links to the other formats of a part"""
+    return ", ".join(f'<a href="{p["id"]}-{what}.{kind}" download>{".scad" if kind == "scad" else kind.upper()}</a>'
+                       for kind in kinds)
 
 
 def product_page(p):
@@ -286,11 +291,15 @@ def product_page(p):
     table = "".join(f"<tr><th>{k}</th><td>{v}</td></tr>\n" for k, v in facts)
 
     if ready(p):
-        mount = f'Strip mount: {downloads(p, "mount")}'
+        main = button(p, "mount", "mount") + "\n<p>Print the fit test below first, to check the post slides in.</p>"
+        rest = (f'<li>Fit test: {others(p, "test", "3mf", "stl", "scad")}</li>\n'
+                f'<li>Mount: {others(p, "mount", "stl", "scad")}</li>')
     else:
-        why = ("The wall thickness is not known, so the preview uses a stand-in." if p["wall_t"] is None
-               else "Nobody has checked these sizes on a real one.")
-        mount = f'Strip mount: <a href="{p["id"]}-mount.scad" download>.scad</a><small>Sizes filled in. No ready-made file yet. {why}</small>'
+        why = ("The wall thickness is not known, so these files use a stand-in. Measure yours and set <code>wall_t</code> in the mount .scad."
+               if p["wall_t"] is None else "Nobody has checked these sizes on a real one. If it fits, make the mount from its .scad.")
+        main = button(p, "test", "fit test") + f"\n<p>Start with this one. {why}</p>"
+        rest = (f'<li>Mount, with sizes filled in: {others(p, "mount", "scad")}</li>\n'
+                f'<li>Fit test: {others(p, "test", "stl", "scad")}</li>')
 
     pairs = 1 if p["ring_d"] else p["posts"]
     strips = f"{pairs} pair{'s' if pairs > 1 else ''}"
@@ -304,15 +313,15 @@ def product_page(p):
     return page(f"{p['name']} - keyhole-mounts", f"""<h1>{e(p["name"])}</h1>
 <p><span class="tag {css}">{label}</span></p>
 <p>{e(p.get("notes", ""))}</p>
+{main}
 <div class="view"><div id="view" data-src="{p["id"]}-mount.stl"></div>
 <p><button data-src="{p["id"]}-mount.stl">Strip mount</button> <button data-src="{p["id"]}-test.stl">Fit test</button> <button data-src="{p["id"]}-guide.stl">Drill guide</button>
 <small>Drag to turn, scroll or pinch to zoom.</small></p></div>
-<h2>Download</h2>
-<ul><li>{mount}</li>
-<li>Fit test: {downloads(p, "test")}<small>One post. Print this before the mount.</small></li>
-<li>Drill guide: <a href="{p["id"]}-guide.stl" download>STL</a> or <a href="{p["id"]}-guide.scad" download>.scad</a></li>
-<li><a href="{p["id"]}-paper.html">Paper drilling template</a> (A4, print at 100%)</li></ul>
-<p>Print with 0.2 mm layers, <b>{WALLS} walls</b> and no supports. The 3MF sets the walls for you in PrusaSlicer. With the STL or another slicer, set them yourself.</p>
+<h2>Other files</h2>
+<ul>{rest}
+<li>Drill guide, for screws: {others(p, "guide", "stl", "scad")}</li>
+<li><a href="{p["id"]}-paper.html">Paper drilling template</a>, for screws (A4, print at 100%)</li></ul>
+<p>Print with 0.2 mm layers, <b>{WALLS} walls</b> and no supports. Use the STL in any slicer, or the .scad to change sizes.</p>
 <h2>What you need</h2>
 <p>Either strips <b>or</b> screws:</p>
 <ul><li><b>Strips:</b> the mount, and {strips} of Command medium picture hanging strips (19 x 70 mm).</li>
