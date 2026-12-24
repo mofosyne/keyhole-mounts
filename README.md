@@ -30,6 +30,7 @@ The strip mounts stick to the wall with adhesive strips, sized for Command mediu
 | `hole_d` | Diameter of the round opening |
 | `slot_w` | Width of the narrow slot |
 | `wall_t` | Thickness of the wall the keyhole is cut in |
+| `max_depth` | Outside surface to the first thing a post could hit inside, such as a display. The file refuses to make a post that would reach it |
 | `standoff` | Room behind the object for cables. Keep it small, since distance from the wall adds to the pull on the strips |
 
 Only know the screw it was made for? There is no keyhole standard, but these are typical:

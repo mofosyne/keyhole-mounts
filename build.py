@@ -22,9 +22,10 @@ SCREWS = {   # typical round opening and slot width: about 1 mm over a pan head,
     "M5": (10.5, 5.5),
 }
 INCH = {"M3": "No. 4", "M3.5": "No. 6", "M4": "No. 8", "M5": "No. 10"}   # nearest wood screw
+STAND_IN_WALL = 4   # what the .scad files use when wall_t is not known
 WALLS = 4   # enough to make the posts solid
 MODELS = ("row_mount", "ring_mount", "fit_test", "outline", "drill_guide")
-SIZES = ("posts", "spacing", "ring_d", "hole_d", "slot_w", "slot_len", "wall_t", "standoff",
+SIZES = ("posts", "spacing", "ring_d", "hole_d", "slot_w", "slot_len", "wall_t", "max_depth", "standoff",
          "body_w", "body_h", "body_r", "slot_top")
 
 
@@ -146,7 +147,7 @@ def has_outline(p):
 
 
 def make_all(p):
-    keyhole = {k: p[k] for k in ("hole_d", "slot_w", "wall_t")} | {"standoff": p["standoff"] or 0}
+    keyhole = {k: p[k] for k in ("hole_d", "slot_w", "wall_t")} | {"max_depth": p["max_depth"] or 0, "standoff": p["standoff"] or 0}
     if p["ring_d"]:
         make("mount", "ring_mount", p, posts=p["posts"], ring_d=p["ring_d"], **keyhole)
     else:
@@ -180,6 +181,34 @@ def keyhole(x, y, hole, slot, length):
     neck = math.sqrt(r * r - s * s)
     return (f'<path class="hole" d="M{x - s:.1f} {y - neck:.1f}V{y - length + s:.1f}a{s:.1f} {s:.1f} 0 0 1 {slot:.1f} 0'
             f'V{y - neck:.1f}A{r:.1f} {r:.1f} 0 1 1 {x - s:.1f} {y - neck:.1f}Z"/>')
+
+
+def post_depth(p):
+    """How deep a post goes in from the outside surface. Same sum as parts.scad, with its default gaps"""
+    return (p["wall_t"] or STAND_IN_WALL) + 0.5 + ((p["hole_d"] - 1) - (p["slot_w"] - 0.8)) / 2 + 1
+
+
+def side_view(p):
+    """Cut through one keyhole from the side of the post: the wall, the post, and the first thing it could hit"""
+    wall, depth, limit = p["wall_t"] or STAND_IN_WALL, post_depth(p), p["max_depth"]
+    k = 170 / max(depth + 3, limit or 0)
+    slot, neck, head = p["slot_w"] / 2 * k, (p["slot_w"] / 2 - 0.4) * k, (p["hole_d"] / 2 - 0.5) * k
+    half = max(head, 40) + 12
+    x, y = 45, half + 35                         # x is the outside surface, y the middle of the post
+    tip, shoulder, w = x + depth * k, x + (depth - 1) * k, wall * k
+    under = shoulder - (head - neck)
+    far = y + half
+    out = "".join(f'<rect class="hole" x="{x}" y="{top:.1f}" width="{w:.1f}" height="{h:.1f}"/>'
+                  for top, h in ((y - half, half - slot), (y + slot, half - slot)))
+    out += f'<rect class="post" x="{x - 12}" y="{y - half:.1f}" width="8" height="{2 * half:.1f}"/>'
+    out += (f'<path class="post" d="M{x - 4} {y - neck:.1f}H{under:.1f}L{shoulder:.1f} {y - head:.1f}H{tip:.1f}V{y + head:.1f}'
+            f'H{shoulder:.1f}L{under:.1f} {y + neck:.1f}H{x - 4}Z"/>')
+    about = "" if p["wall_t"] else "about "
+    out += across(x, x + w, y - half - 12, f"wall {wall:g}" if p["wall_t"] else "wall ?")
+    out += across(x, tip, far + 30, f"post {about}{depth:.1f}")
+    if limit:
+        out += f'<path class="limit" d="M{x + limit * k:.1f} {y - half:.1f}V{far:.1f}"/>' + across(x, x + limit * k, far + 60, f"room {limit:g}")
+    return f'<svg class="side" viewBox="0 0 240 {far + (72 if limit else 42):.0f}" role="img" aria-label="A post in the keyhole, from the side">{out}</svg>'
 
 
 def drawings(p):
@@ -219,6 +248,8 @@ def drawings(p):
         close += down(y - length * k, y, x + hole / 2 * k + 14, f"{length:g}")
     tall = y + hole / 2 * k + 45
     notes = ["Sizes in mm, seen from the back as it hangs."]
+    if p["max_depth"]:
+        notes.append("The dashed line is the first thing the post could hit inside.")
     if p["guessed"]:
         notes.append("“About” sizes are typical for the screw, not measured.")
     if not p["slot_len"]:
@@ -226,6 +257,7 @@ def drawings(p):
     return f"""<div class="drawings">
 <figure><svg viewBox="0 0 350 {height:.0f}" role="img" aria-label="Where the keyholes are">{where}</svg><figcaption>Where the keyholes are</figcaption></figure>
 <figure><svg class="close" viewBox="0 0 190 {tall:.0f}" role="img" aria-label="One keyhole close up">{close}</svg><figcaption>One keyhole, close up</figcaption></figure>
+<figure>{side_view(p)}<figcaption>A post in it, from the side</figcaption></figure>
 </div>
 <p><small>{" ".join(notes)}</small></p>"""
 
@@ -357,7 +389,12 @@ def product_page(p):
     facts = [("Keyholes", arrangement(p)), ("How it goes on", "Push on and twist" if p["ring_d"] else "Hang and let it drop")]
     if "screw" in p:
         facts.append(("Suits a screw about", p["screw"]))
-    facts += [("Round opening", size("hole_d")), ("Slot width", size("slot_w")), ("Wall thickness", size("wall_t"))]
+    if has_outline(p):
+        corners = f", {p['body_r']:g} mm corners" if p["body_r"] else ""
+        facts += [("Object, width x height", f"{p['body_w']:g} x {p['body_h']:g} mm{corners}"), ("Top edge to the slots", size("slot_top"))]
+    facts += [("Round opening", size("hole_d")), ("Slot width", size("slot_w")), ("Wall thickness at the keyhole", size("wall_t")),
+              ("Post goes in", f"{post_depth(p):.1f} mm from the outside" + ("" if p["wall_t"] else f", if the wall is {STAND_IN_WALL} mm")),
+              ("Room inside", f"{p['max_depth']:g} mm from the outside" if p["max_depth"] else "Not known, check yours")]
     if p["slot_len"]:
         facts.append(("Slot length", size("slot_len")))
     if p["standoff"]:
@@ -379,6 +416,9 @@ def product_page(p):
         rest = (f'<li>Mount, with sizes filled in: {others(p, "mount", "scad")}</li>\n'
                 f'<li>Fit test: {others(p, "test", "stl", "scad")}</li>')
 
+    if not p["max_depth"]:
+        main += (f"\n<p><b>Check the depth first.</b> The post goes about {post_depth(p):.0f} mm in from the outside. Make sure there is no display, "
+                 "battery or circuit board that close behind the keyhole.</p>")
     outline = outline_view = ""
     if has_outline(p):
         outline = f'<li>Outline: {others(p, "outline", "stl", "scad")}<small>Optional. Slips over the posts to show where it will hang, so you can get it level. Lift it off after.</small></li>\n'

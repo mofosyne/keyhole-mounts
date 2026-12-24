@@ -17,6 +17,8 @@ hole_d = 8;
 slot_w = 4;
 // Thickness of the wall the keyhole is cut in
 wall_t = 4;
+// Outside surface to the first thing a post could hit inside, such as a display. 0 if you do not know
+max_depth = 0;
 // Room behind the object for cables. More room means more pull on the strips
 standoff = 0;
 
@@ -57,7 +59,7 @@ neck_l = min(neck_max, 2 * sqrt(ring_d / 2 * neck_gap));    // a straight neck i
 echo(str("Did it fit? Tell us: https://mofosyne.github.io/keyhole-mounts/contribute.html?made=mount&posts=", posts, "&ring_d=", ring_d,
     "&hole_d=", hole_d, "&slot_w=", slot_w, "&wall_t=", wall_t, "&standoff=", standoff,
     "&neck_gap=", neck_gap, "&head_gap=", head_gap, "&wall_gap=", wall_gap, "&foot=", foot));
-echo(str("Heads reach ", head_reach(hole_d, slot_w, neck_gap, head_gap, wall_gap), " mm inside the object: check nothing is in the way"));
+check_depth(post_depth(hole_d, slot_w, wall_t, neck_gap, head_gap, wall_gap), max_depth);
 
 module outline() {
     // the offset pair rounds the inside corners

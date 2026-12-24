@@ -9,9 +9,10 @@ hole_d: 8
 slot_w: 4
 slot_len: 10
 wall_t: 4
+max_depth: 11
 body_w: 176
 body_h: 117
 body_r: 2
 slot_top: 8
 basis: measured
-notes: All sizes measured from the CAD file
+notes: All sizes measured from the CAD file. The maximum depth stops at the back of the display, allowing for one up to 2 mm thick

@@ -13,6 +13,8 @@ hole_d = 8;
 slot_w = 4;
 // Thickness of the wall the keyhole is cut in
 wall_t = 4;
+// Outside surface to the first thing a post could hit inside, such as a display. 0 if you do not know
+max_depth = 0;
 // Room behind the object for cables. More room means more pull on the strips
 standoff = 0;
 
@@ -30,6 +32,8 @@ foot = 1;
 
 /* [Hidden] */
 $fn = 64;
+
+check_depth(post_depth(hole_d, slot_w, wall_t, neck_gap, head_gap, wall_gap), max_depth);
 
 linear_extrude(1) rrect(20, 20, 3);
 translate([0, 0, 0.99]) for (a = [0, 90]) rotate(a) spine(3, 18, foot + 0.01);

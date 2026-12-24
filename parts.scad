@@ -1,8 +1,17 @@
 // Shared parts. Everything here depends only on what is passed in.
 
-// How far the heads stick into the object, past its wall
-function head_reach(hole_d, slot_w, neck_gap, head_gap, wall_gap) =
-    wall_gap + ((hole_d - 2 * head_gap) - (slot_w - 2 * neck_gap)) / 2 + 1;
+// How deep a post goes into the object, from the object's outside surface to the tip of the head.
+// build.py has the same sum, for the drawings
+function post_depth(hole_d, slot_w, wall_t, neck_gap, head_gap, wall_gap) =
+    wall_t + wall_gap + ((hole_d - 2 * head_gap) - (slot_w - 2 * neck_gap)) / 2 + 1;
+
+// Stops if a post would hit something inside the object, such as a display. max_depth = 0 means not known
+module check_depth(depth, max_depth) {
+    assert(max_depth == 0 || depth + 0.5 <= max_depth,
+        str("Post goes in ", depth, " mm, too deep for max_depth. Use screws with thin heads instead"));
+    echo(str("Post goes in ", depth, " mm from the outside surface",
+        max_depth == 0 ? ": check nothing is in the way" : str(", out of ", max_depth, " mm")));
+}
 
 // Length of a post's neck along the slot. The post must still pass the round opening
 function neck_length(hole_d, slot_w, neck_max, neck_gap, head_gap) =
