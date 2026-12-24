@@ -537,7 +537,8 @@ def product_page(p):
         main += (f"\n<p><b>Check the depth first.</b> {known}Our printed post goes about {post_depth(p):.1f} mm in from the outside. Make sure there is no display, "
                  "battery or circuit board that close behind the keyhole.</p>")
         thick = sum(head_shape(p))
-        if p["head_t"] and thick > p["head_t"] + 0.1:   # less than half a layer over does not matter
+        clear = any(c.get("touched") == "no" for c in p["reports"])
+        if p["head_t"] and thick > p["head_t"] + 0.1 and not clear:   # less than half a layer over does not matter
             main += (f"\n<p class=\"warn\"><b>Our post's head is a little thicker than the maker recommends:</b> {thick:.1f} mm, where the manual says "
                      f"{p['head_t']:g} mm. It may still fit, as that is a recommendation and not the space inside, but nobody has checked. "
                      f"Push the fit test in gently and stop if it touches anything. Then <a href=\"../../contribute.html?product={p['id']}\">tell us what happened</a>.</p>")
