@@ -256,7 +256,7 @@ def drawings(p):
             height = bottom + 45
 
     k = min(80 / hole, 150 / (hole / 2 + length))
-    x, y = 75, 45 + length * k
+    x, y = 95, 45 + length * k
     # the post, with the default gaps: the head goes in at the opening, then the neck slides to the end of the slot
     head, neck = (hole / 2 - 0.5) * k, (slot / 2 - 0.4) * k
     neck_l = min(6 * k, 2 * math.sqrt(head * head - neck * neck))
@@ -273,6 +273,10 @@ def drawings(p):
         lip = y - hole / 2 * k
         close += (f'<path class="faint" d="M{x + slot / 2 * k:.1f} {end:.1f}H{edge + 100:.1f}M{x} {lip:.1f}H{edge + 14:.1f}'
                   f'M{x} {y + hole / 2 * k:.1f}H{edge + 100:.1f}"/>')
+        back = x - hole / 2 * k - 16
+        close += (f'<path class="faint" d="M{x - slot / 2 * k:.1f} {end:.1f}H{back:.1f}"/>'
+                  f'<path d="M{back:.1f} {end:.1f}V{y:.1f}M{back - 5:.1f} {end:.1f}h10M{back - 5:.1f} {y:.1f}h10"/>'
+                  f'<text x="{back - 9:.1f}" y="{(end + y) / 2 + 5:.1f}" text-anchor="end">{length:g}</text>')
         close += down(end, lip, edge + 14, f"slot {length - hole / 2:g} long")
         close += down(end, y + hole / 2 * k, edge + 100, f"{length + hole / 2:g} total")
     tall = y + hole / 2 * k + 45
@@ -291,7 +295,7 @@ def drawings(p):
         notes.append("Slot length is not known, so it is only a sketch.")
     return f"""<div class="drawings">
 <figure><svg viewBox="0 0 350 {height:.0f}" role="img" aria-label="Where the keyholes are">{where}</svg><figcaption>Where the keyholes are</figcaption></figure>
-<figure><svg class="close" viewBox="0 0 270 {tall:.0f}" role="img" aria-label="One keyhole close up">{close}</svg><figcaption>One keyhole, close up</figcaption></figure>
+<figure><svg class="close" viewBox="0 0 290 {tall:.0f}" role="img" aria-label="One keyhole close up">{close}</svg><figcaption>One keyhole, close up</figcaption></figure>
 <figure>{side_view(p)}<figcaption>Our post (teal), from the side</figcaption></figure>
 </div>
 <p><small>{" ".join(notes)}</small></p>"""
@@ -433,7 +437,7 @@ def product_page(p):
               ("Our printed post reaches", f"{post_depth(p):.1f} mm in from the outside" + ("" if p["wall_t"] else f", if the wall is {STAND_IN_WALL} mm")),
               ("Space inside the object", f"{p['max_depth']:g} mm from the outside before anything is hit" if p["max_depth"] else f"At least {p['clear']:g} mm, from the screw the manual asks for. Check yours" if p["clear"] else "Not known, check yours")]
     if p["slot_len"]:
-        facts += [("Slot length", f"{p['slot_len'] - p['hole_d'] / 2:g} mm past the opening"),
+        facts += [("Slot length", f"{p['slot_len'] - p['hole_d'] / 2:g} mm past the opening, {p['slot_len']:g} mm from its middle"),
                   ("Whole keyhole", f"{p['slot_len'] + p['hole_d'] / 2:g} mm long")]
     if p["standoff"]:
         facts.append(("Held off the plate by", size("standoff")))
