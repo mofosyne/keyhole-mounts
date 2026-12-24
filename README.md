@@ -6,8 +6,8 @@ Getting two screws in exactly the right place is annoying, and renters often can
 
 | File | What you get |
 |---|---|
-| [`row_mount.scad`](row_mount.scad) | Strip mount for one or two keyholes side by side, such as routers, frames and clocks. Hang it and let it drop |
-| [`ring_mount.scad`](ring_mount.scad) | Strip mount for keyholes in a circle, such as some cameras. Push it on and twist |
+| [`row_mount.scad`](row_mount.scad) | Strip mount for one or two keyholes side by side, such as routers, frames and clocks. Hang it and let it drop. Uses one strip per keyhole |
+| [`ring_mount.scad`](ring_mount.scad) | Strip mount for keyholes in a circle, such as some cameras. Push it on and twist. Uses one strip, through the middle |
 | [`fit_test.scad`](fit_test.scad) | One post on a small pad, to try before printing a mount |
 | [`drill_guide.scad`](drill_guide.scad) | Holes at the right spacing, for hanging on ordinary screws instead |
 

@@ -1,4 +1,5 @@
 // Ring mount: for round things with keyholes in a circle. Push it on and twist.
+// One adhesive strip runs through the middle, with thin arms out to the posts.
 // https://github.com/mofosyne/keyhole-mounts
 //
 // Prints flat on its back, no supports. Not load tested: try the fit before
@@ -37,35 +38,36 @@ neck_max = 6;
 // Flare at the foot of each post. The object sits about this far off the plate
 foot = 1;
 plate_t = 2;
+// Width of the arms
+arm_w = 14;
 // Plate showing around the strip
 margin = 2;
 
 /* [Hidden] */
 $fn = 64;
 
-pad_w     = strip_w + 2 * margin;
-arm_l     = (ring_d + strip_w) / 2;
-turns     = [for (i = [1 : posts]) i * 360 / posts];
-neck_l    = min(neck_max, 2 * sqrt(ring_d / 2 * neck_gap));    // a straight neck in a curved slot
-strip_max = arm_l + tab_out - strip_w / 2 / tan(180 / max(posts, 3));
+pad_w  = strip_w + 2 * margin;
+pad_h  = strip_l - tab_out + margin;
+pad_y  = tab_out - strip_l / 2;     // bottom edge: centres the whole strip, tab included
+turns  = [for (i = [1 : posts]) (i + (posts % 2 == 0 ? 0.5 : 0)) * 360 / posts];    // no arm over the tab
+neck_l = min(neck_max, 2 * sqrt(ring_d / 2 * neck_gap));    // a straight neck in a curved slot
 
-if (strip_l > strip_max) echo(str("STRIPS TOO LONG: over ", floor(strip_max), " mm they overlap in the middle, so there are no strip marks"));
 echo(str("Did it fit? Tell us: https://mofosyne.github.io/keyhole-mounts/contribute.html?made=mount&posts=", posts, "&ring_d=", ring_d,
     "&hole_d=", hole_d, "&slot_w=", slot_w, "&wall_t=", wall_t, "&standoff=", standoff,
     "&neck_gap=", neck_gap, "&head_gap=", head_gap, "&wall_gap=", wall_gap, "&foot=", foot));
 echo(str("Heads reach ", head_reach(hole_d, slot_w, neck_gap, head_gap, wall_gap), " mm inside the object: check nothing is in the way"));
 
 module outline() {
-    // the offset pair rounds the inside corners between arms
-    offset(-3) offset(3)
-        for (a = turns) rotate(a) translate([0, (arm_l - pad_w / 2) / 2]) rrect(pad_w, arm_l + pad_w / 2, 2.5);
+    // the offset pair rounds the inside corners
+    offset(-3) offset(3) {
+        translate([0, pad_y + pad_h / 2]) rrect(pad_w, pad_h, 2.5);
+        for (a = turns) rotate(a) translate([0, ring_d / 4]) rrect(arm_w, ring_d / 2 + arm_w, 2.5);
+    }
 }
 
 difference() {
     linear_extrude(plate_t) outline();
-    // strips lie along the arms with their tabs outwards
-    if (strip_l <= strip_max)
-        for (a = turns) rotate(a) translate([0, arm_l]) rotate(180) strip_marks(strip_w, strip_l, tab_out);
+    translate([0, pad_y]) strip_marks(strip_w, strip_l, tab_out);
 }
 // the slots run around the ring, so the posts are turned to match
 for (a = turns) rotate(a) translate([0, ring_d / 2, plate_t - 0.01]) rotate(90)
