@@ -37,6 +37,9 @@ sign in, choose <b>Propose new file</b>, then <b>Create pull request</b>. GitHub
 <label>Centre of the opening to the far end of the slot, if you can measure it (mm) <input name="slot_len" type="number" step="any" min="0"></label>
 <label>Thickness of the wall the keyhole is cut in (mm) <input name="wall_t" type="number" step="any" min="0"></label>
 <label>Room needed behind it for cables (mm) <input name="standoff" type="number" step="any" min="0"></label>
+<label>Width of the object (mm) <input name="body_w" type="number" step="any" min="0"><small>These three are optional. They let us make an outline that shows where it will hang. Skip them if the keyholes are not centred.</small></label>
+<label>Height of the object (mm) <input name="body_h" type="number" step="any" min="0"></label>
+<label>Top edge of the object down to the top end of the slots (mm) <input name="slot_top" type="number" step="any" min="0"></label>
 <label>Where are the sizes from? <select name="basis"><option value="measured">I measured the real thing</option><option value="manual">The manual</option></select></label>
 <label>Where did you find the spacing? <textarea name="size_source" rows="2" placeholder="https://"></textarea>
 <small>Link to the manual or a photo, written the same way. Needed if the sizes are from a manual.</small></label>
@@ -65,7 +68,7 @@ const makers = {
   product: f => ({
     name: `products/${slug(f.maker + " " + f.product)}.rec`,
     text: toRec([["id", slug(f.maker + " " + f.product)], ["maker", f.maker], ["product", f.product], ["kind", f.kind], ...lines(f.link).map(l => ["link", l]),
-      ...["posts", "spacing", "ring_d", "screw", "hole_d", "slot_w", "slot_len", "wall_t", "standoff", "basis"].map(k => [k, f[k]]),
+      ...["posts", "spacing", "ring_d", "screw", "hole_d", "slot_w", "slot_len", "wall_t", "standoff", "body_w", "body_h", "slot_top", "basis"].map(k => [k, f[k]]),
       ...lines(f.size_source).map(l => ["size_source", l]), ["notes", f.notes]]),
   }),
 }

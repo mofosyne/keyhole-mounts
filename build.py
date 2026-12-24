@@ -23,8 +23,9 @@ SCREWS = {   # typical round opening and slot width: about 1 mm over a pan head,
 }
 INCH = {"M3": "No. 4", "M3.5": "No. 6", "M4": "No. 8", "M5": "No. 10"}   # nearest wood screw
 WALLS = 4   # enough to make the posts solid
-MODELS = ("row_mount", "ring_mount", "fit_test", "drill_guide")
-SIZES = ("posts", "spacing", "ring_d", "hole_d", "slot_w", "slot_len", "wall_t", "standoff")
+MODELS = ("row_mount", "ring_mount", "fit_test", "outline", "drill_guide")
+SIZES = ("posts", "spacing", "ring_d", "hole_d", "slot_w", "slot_len", "wall_t", "standoff",
+         "body_w", "body_h", "body_r", "slot_top")
 
 
 def files(folder):
@@ -77,6 +78,7 @@ def load():
             sys.exit(f"{path}: a row has 2 posts, a ring has 2 or more")
         if not 20 <= (p["spacing"] or p["ring_d"]) <= (250 if p["spacing"] else 130):
             sys.exit(f"{path}: spacing must be 20 to 250 mm, ring_d 20 to 130 mm")
+        p["guessed"] = [k for k in ("hole_d", "slot_w") if p[k] is None]
         if "screw" in p:
             p["hole_d"], p["slot_w"] = (p[k] or typical for k, typical in zip(("hole_d", "slot_w"), SCREWS[p["screw"]]))
         p["reports"] = []
@@ -113,7 +115,7 @@ def make(what, model, p, **sizes):
             sys.exit(f"{model}.scad has no setting called {name}")
     scad = folder(p) / f"{p['id']}-{what}.scad"
     scad.write_text(text, encoding="utf-8")
-    outputs = [scad.with_suffix(".stl")] + ([scad.with_suffix(".3mf")] if what != "guide" else [])
+    outputs = [scad.with_suffix(".stl")] + ([scad.with_suffix(".3mf")] if what in ("mount", "test") else [])
     subprocess.run([OPENSCAD, *(arg for path in outputs for arg in ("-o", str(path))), str(scad)], check=True)
     for path in outputs[1:]:
         set_walls(path)
@@ -139,6 +141,10 @@ def thumbnail(scad):
                     "--camera=0,0,0,50,0,25,0", "--autocenter", "--viewall", "--colorscheme=Tomorrow", str(scad)], check=True)
 
 
+def has_outline(p):
+    return bool(p["spacing"]) and None not in (p["body_w"], p["body_h"], p["slot_top"])
+
+
 def make_all(p):
     keyhole = {k: p[k] for k in ("hole_d", "slot_w", "wall_t")} | {"standoff": p["standoff"] or 0}
     if p["ring_d"]:
@@ -146,11 +152,82 @@ def make_all(p):
     else:
         make("mount", "row_mount", p, posts=p["posts"], spacing=p["spacing"], **keyhole)
     make("test", "fit_test", p, **keyhole)
+    if has_outline(p):
+        make("outline", "outline", p, spacing=p["spacing"], hole_d=p["hole_d"], slot_w=p["slot_w"],
+             body_w=p["body_w"], body_h=p["body_h"], body_r=p["body_r"] or 0, slot_top=p["slot_top"])
     make("guide", "drill_guide", p, posts=p["posts"], ring_d=p["ring_d"] or p["spacing"])
 
 
 def arrangement(p):
     return f"{p['posts']} on a {p['ring_d']:g} mm ring" if p["ring_d"] else f"{p['spacing']:g} mm apart"
+
+
+def across(x1, x2, y, label):
+    """A dimension line for a drawing, with its label above"""
+    return (f'<path d="M{x1:.1f} {y:.1f}H{x2:.1f}M{x1:.1f} {y - 5:.1f}v10M{x2:.1f} {y - 5:.1f}v10"/>'
+            f'<text x="{(x1 + x2) / 2:.1f}" y="{y - 7:.1f}" text-anchor="middle">{label}</text>')
+
+
+def down(y1, y2, x, label):
+    """The same, going down the page, with its label to the right, or below if there is no room"""
+    return (f'<path d="M{x:.1f} {y1:.1f}V{y2:.1f}M{x - 5:.1f} {y1:.1f}h10M{x - 5:.1f} {y2:.1f}h10"/>'
+            f'<text x="{x + 9:.1f}" y="{(y1 + y2) / 2 + 5 if y2 - y1 > 20 else y2 + 14:.1f}">{label}</text>')
+
+
+def keyhole(x, y, hole, slot, length):
+    """Outline of a keyhole, slot up. x, y is the middle of the round opening"""
+    r, s = hole / 2, slot / 2
+    neck = math.sqrt(r * r - s * s)
+    return (f'<path class="hole" d="M{x - s:.1f} {y - neck:.1f}V{y - length + s:.1f}a{s:.1f} {s:.1f} 0 0 1 {slot:.1f} 0'
+            f'V{y - neck:.1f}A{r:.1f} {r:.1f} 0 1 1 {x - s:.1f} {y - neck:.1f}Z"/>')
+
+
+def drawings(p):
+    """Two pictures of the sizes: where the keyholes are, and one keyhole close up. Each is to scale"""
+    hole, slot, length = p["hole_d"], p["slot_w"], p["slot_len"] or 1.25 * p["hole_d"]
+    label = {k: ("about " if k in p["guessed"] else "") + f"{p[k]:g}" for k in ("hole_d", "slot_w")}
+
+    if p["ring_d"]:
+        r, cx, cy = 100, 180, 150
+        k = r / (p["ring_d"] / 2)
+        spots = [(cx - r * math.sin(t), cy - r * math.cos(t)) for t in (2 * math.pi * i / p["posts"] for i in range(p["posts"]))]
+        where = (f'<circle class="faint" cx="{cx}" cy="{cy}" r="{r}"/>' + "".join(f'<circle class="hole" cx="{x:.1f}" cy="{y:.1f}" r="{hole / 2 * k:.1f}"/>' for x, y in spots)
+                 + across(cx - r, cx + r, cy + r + 35, f"{p['ring_d']:g} across the ring"))
+        height = 300
+    else:
+        body = has_outline(p)
+        width = p["body_w"] if body else p["spacing"] + 3 * hole
+        k = min(270 / width, 190 / p["body_h"] if body else 9)
+        cx, top = 160, 50
+        half = p["spacing"] / 2 * k
+        y = top + ((p["slot_top"] if body else hole) + length) * k
+        where = "".join(keyhole(x, y, hole * k, slot * k, length * k) for x in (cx - half, cx + half))
+        where += f'<path class="faint" d="M{cx - half:.1f} 30V{y:.1f}M{cx + half:.1f} 30V{y:.1f}"/>' + across(cx - half, cx + half, 25, f"{p['spacing']:g}")
+        height = y + hole * k + 15
+        if body:
+            left, right, bottom = cx - width / 2 * k, cx + width / 2 * k, top + p["body_h"] * k
+            where += (f'<rect x="{left:.1f}" y="{top}" width="{right - left:.1f}" height="{bottom - top:.1f}" rx="{(p["body_r"] or 0) * k:.1f}"/>'
+                      + across(left, right, bottom + 32, f"{width:g}") + down(top, bottom, right + 14, f"{p['body_h']:g}")
+                      + down(top, top + p["slot_top"] * k, cx, f"{p['slot_top']:g} to the slot"))
+            height = bottom + 45
+
+    k = min(80 / hole, 150 / (hole / 2 + length))
+    x, y = 75, 45 + length * k
+    close = keyhole(x, y, hole * k, slot * k, length * k) + across(x - slot / 2 * k, x + slot / 2 * k, 32, label["slot_w"])
+    close += across(x - hole / 2 * k, x + hole / 2 * k, y + hole / 2 * k + 32, label["hole_d"])
+    if p["slot_len"]:
+        close += down(y - length * k, y, x + hole / 2 * k + 14, f"{length:g}")
+    tall = y + hole / 2 * k + 45
+    notes = ["Sizes in mm, seen from the back as it hangs."]
+    if p["guessed"]:
+        notes.append("“About” sizes are typical for the screw, not measured.")
+    if not p["slot_len"]:
+        notes.append("Slot length is not known, so it is only a sketch.")
+    return f"""<div class="drawings">
+<figure><svg viewBox="0 0 350 {height:.0f}" role="img" aria-label="Where the keyholes are">{where}</svg><figcaption>Where the keyholes are</figcaption></figure>
+<figure><svg class="close" viewBox="0 0 190 {tall:.0f}" role="img" aria-label="One keyhole close up">{close}</svg><figcaption>One keyhole, close up</figcaption></figure>
+</div>
+<p><small>{" ".join(notes)}</small></p>"""
 
 
 def paper_guide(p):
@@ -302,6 +379,10 @@ def product_page(p):
         rest = (f'<li>Mount, with sizes filled in: {others(p, "mount", "scad")}</li>\n'
                 f'<li>Fit test: {others(p, "test", "stl", "scad")}</li>')
 
+    outline = outline_view = ""
+    if has_outline(p):
+        outline = f'<li>Outline: {others(p, "outline", "stl", "scad")}<small>Optional. Slips over the posts to show where it will hang, so you can get it level. Lift it off after.</small></li>\n'
+        outline_view = f' <button data-src="{p["id"]}-outline.stl">Outline</button>'
     pairs = 1 if p["ring_d"] else p["posts"]
     strips = f"{pairs} pair{'s' if pairs > 1 else ''} ({2 * pairs} strips)"
     small = "" if p["ring_d"] else "<small>Hanging something light? The same number of small pairs (16 x 54 mm) fits too. 3M rates those at up to 450 g a pair.</small>"
@@ -317,11 +398,11 @@ def product_page(p):
 <p>{e(p.get("notes", ""))}</p>
 {main}
 <div class="view"><div id="view" data-src="{p["id"]}-mount.stl"></div>
-<p><button data-src="{p["id"]}-mount.stl">Strip mount</button> <button data-src="{p["id"]}-test.stl">Fit test</button> <button data-src="{p["id"]}-guide.stl">Drill guide</button>
+<p><button data-src="{p["id"]}-mount.stl">Strip mount</button> <button data-src="{p["id"]}-test.stl">Fit test</button>{outline_view} <button data-src="{p["id"]}-guide.stl">Drill guide</button>
 <small>Drag to turn, scroll or pinch to zoom.</small></p></div>
 <h2>Other files</h2>
 <ul>{rest}
-<li>Drill guide, for screws: {others(p, "guide", "stl", "scad")}</li>
+{outline}<li>Drill guide, for screws: {others(p, "guide", "stl", "scad")}</li>
 <li><a href="{p["id"]}-paper.html">Paper drilling template</a>, for screws (A4, print at 100%)</li></ul>
 <p>Print with 0.2 mm layers, <b>{WALLS} walls</b> and no supports. Use the STL in any slicer, or the .scad to change sizes.</p>
 <h2>What you need</h2>
@@ -331,6 +412,7 @@ def product_page(p):
 <small>To fit this keyhole, the head must be under {p["hole_d"]:g} mm wide and the thread under {p["slot_w"]:g} mm.{behind}</small></li></ul>
 <p><a href="../../howto.html">How to print and hang it</a></p>
 <h2>Sizes</h2>
+{drawings(p)}
 <table class="facts">{table}</table>
 <h2>Reports</h2>
 {f"<ul>{reports}</ul>" if reports else "<p>None yet.</p>"}

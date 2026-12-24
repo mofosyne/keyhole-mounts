@@ -27,3 +27,10 @@ nav [aria-current] { color: inherit; font-weight: 600; text-decoration: none }
 .button { display: inline-block; padding: .7rem 1.2rem; margin-bottom: .3rem; border-radius: .4rem; background: #2b62a8; color: #fff; font-weight: 600; text-decoration: none }
 .button:hover { background: #1f4c86 }
 footer { margin-top: 3rem; padding-top: .8rem; border-top: 1px solid var(--line) }
+.drawings { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: end }
+.drawings figure { margin: 0 }
+.drawings svg { display: block; width: 26rem; max-width: 100%; fill: none; stroke: currentColor; stroke-width: 1 }
+.drawings svg.close { width: 14rem }
+.drawings text { font-size: 14px; fill: currentColor; stroke: none }
+.drawings .hole { fill: var(--soft); stroke-width: 1.5 }
+.drawings .faint { opacity: .4; stroke-dasharray: 4 3 }

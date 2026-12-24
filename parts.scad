@@ -4,6 +4,10 @@
 function head_reach(hole_d, slot_w, neck_gap, head_gap, wall_gap) =
     wall_gap + ((hole_d - 2 * head_gap) - (slot_w - 2 * neck_gap)) / 2 + 1;
 
+// Length of a post's neck along the slot. The post must still pass the round opening
+function neck_length(hole_d, slot_w, neck_max, neck_gap, head_gap) =
+    min(neck_max, 2 * sqrt(pow(hole_d / 2 - head_gap, 2) - pow(slot_w / 2 - neck_gap, 2)));
+
 // A post that hooks into a keyhole. The slot runs along y.
 //   hole_d, slot_w  the keyhole's round opening and slot
 //   wall_t          thickness of the wall the keyhole is cut in
@@ -16,7 +20,7 @@ function head_reach(hole_d, slot_w, neck_gap, head_gap, wall_gap) =
 module post(hole_d, slot_w, wall_t, standoff, neck_max, neck_gap, head_gap, wall_gap, foot) {
     neck_w = slot_w - 2 * neck_gap;
     head_d = hole_d - 2 * head_gap;
-    neck_l = min(neck_max, 2 * sqrt(pow(head_d / 2, 2) - pow(neck_w / 2, 2)));   // must pass the opening
+    neck_l = neck_length(hole_d, slot_w, neck_max, neck_gap, head_gap);
     flare  = (head_d - neck_w) / 2;
     reach  = foot + wall_t + wall_gap;
 

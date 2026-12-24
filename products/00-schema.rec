@@ -25,6 +25,12 @@
 #           Good to know, but it does not change the mount
 # wall_t:   thickness of the wall the keyhole is cut in
 #
+# For the outline, which shows where the object will sit. Rows only, and only if
+# the keyholes are centred on the object. Give at least the first three:
+# body_w, body_h: width and height of the object, as it hangs
+# slot_top: top edge of the object down to the top end of the slots
+# body_r:   radius of its corners
+#
 # In manual records only the spacing is the maker's own figure. screw and wall_t
 # are our reading of the screw sizes and gaps the manual gives.
 
@@ -32,10 +38,10 @@
 %doc: Things that hang on two keyholes
 %key: id
 %mandatory: product kind basis
-%allowed: id maker product kind link posts spacing ring_d screw hole_d slot_w slot_len wall_t standoff basis size_source notes
+%allowed: id maker product kind link posts spacing ring_d screw hole_d slot_w slot_len wall_t standoff body_w body_h body_r slot_top basis size_source notes
 %type: id regexp /^[a-z0-9_]+$/
 %type: posts range 1 6
-%type: spacing,ring_d,hole_d,slot_w,slot_len,wall_t,standoff real
+%type: spacing,ring_d,hole_d,slot_w,slot_len,wall_t,standoff,body_w,body_h,body_r,slot_top real
 %type: screw regexp /^M(3|3[.]5|4|5)$/
 %type: basis enum manual measured
 %type: kind enum product print
