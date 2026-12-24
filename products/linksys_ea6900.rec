@@ -4,5 +4,6 @@ product: EA6900
 kind: product
 spacing: 82
 screw: M3.5
+screw_out: 3
 basis: manual
 size_source: https://fccid.io/Q87-EA6900/Users-Manual/User-Manual-2070092.pdf | EA6900 user guide | Copy filed with the FCC

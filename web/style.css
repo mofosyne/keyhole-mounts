@@ -29,8 +29,8 @@ nav [aria-current] { color: inherit; font-weight: 600; text-decoration: none }
 footer { margin-top: 3rem; padding-top: .8rem; border-top: 1px solid var(--line) }
 .drawings { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: end }
 .drawings figure { margin: 0 }
-.drawings svg { display: block; width: 26rem; max-width: 100%; fill: none; stroke: currentColor; stroke-width: 1 }
-.drawings svg.close { width: 18.5rem }
+.drawings svg { display: block; overflow: visible; width: 26rem; max-width: 100%; fill: none; stroke: currentColor; stroke-width: 1 }
+.drawings svg.close { width: 17rem }
 .drawings text { font-size: 14px; fill: currentColor; stroke: none }
 .drawings .hole { fill: var(--soft); stroke-width: 1.5 }
 .drawings .faint { opacity: .4; stroke-dasharray: 4 3 }
@@ -38,3 +38,4 @@ footer { margin-top: 3rem; padding-top: .8rem; border-top: 1px solid var(--line)
 .drawings .post { fill: #3a9a9c; stroke: none }
 .drawings .limit { stroke: #c0392b; stroke-width: 3; stroke-dasharray: 8 4 }
 .drawings .guess { opacity: .45; stroke-dasharray: 8 6 }
+.drawings .clear { stroke: #e08a1e; stroke-width: 3; stroke-dasharray: 8 4 }

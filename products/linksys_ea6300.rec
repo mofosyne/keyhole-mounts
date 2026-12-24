@@ -4,6 +4,7 @@ product: EA6300
 kind: product
 spacing: 82
 screw: M3.5
+screw_out: 3
 basis: manual
 size_source: https://www.manualslib.com/manual/1102593/Linksys-Ea6300.html?page=88 | EA6300 user manual on ManualsLib
 notes: Screw heads 7 to 8 mm wide, says the manual

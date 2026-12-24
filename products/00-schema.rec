@@ -24,6 +24,8 @@
 # slot_len: centre of the round opening to the far end of the slot
 #           Good to know, but it does not change the mount
 # wall_t:   thickness of the wall the keyhole is cut in. Posts too short for it will not hook on
+# screw_out: how far the manual says to leave the screw sticking out, head included. That much
+#           space must be clear inside. If the inches and mm disagree, use the smaller
 # max_depth: outside surface to the first thing a post could hit inside, such as a
 #           display or circuit board. The build stops if a post would reach it
 #
@@ -41,10 +43,10 @@
 %doc: Things that hang on two keyholes
 %key: id
 %mandatory: product kind basis
-%allowed: id maker product kind link posts spacing ring_d screw hole_d slot_w slot_len wall_t max_depth standoff body_w body_h body_r slot_top basis size_source notes
+%allowed: id maker product kind link posts spacing ring_d screw hole_d slot_w slot_len wall_t screw_out max_depth standoff body_w body_h body_r slot_top basis size_source notes
 %type: id regexp /^[a-z0-9_]+$/
 %type: posts range 1 6
-%type: spacing,ring_d,hole_d,slot_w,slot_len,wall_t,max_depth,standoff,body_w,body_h,body_r,slot_top real
+%type: spacing,ring_d,hole_d,slot_w,slot_len,wall_t,screw_out,max_depth,standoff,body_w,body_h,body_r,slot_top real
 %type: screw regexp /^M(3|3[.]5|4|5)$/
 %type: basis enum manual measured
 %type: kind enum product print

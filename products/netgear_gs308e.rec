@@ -5,6 +5,7 @@ kind: product
 link: https://www.netgear.com/au/business/wired/switches/easy-smart/gs308e/ | NETGEAR product page
 spacing: 75
 screw: M3
+screw_out: 3
 basis: manual
 size_source: https://www.downloads.netgear.com/files/GDC/GS305E/GS305E_GS308E_IG_EN.pdf | GS305E and GS308E installation guide
 notes: Screw size is a guess, as for the GS305E

@@ -22,10 +22,11 @@ SCREWS = {   # typical round opening and slot width: about 1 mm over a pan head,
     "M5": (10.5, 5.5),
 }
 INCH = {"M3": "No. 4", "M3.5": "No. 6", "M4": "No. 8", "M5": "No. 10"}   # nearest wood screw
+THIN_HEAD = 1.5     # a thin screw head. Real ones are usually thicker, so sums using it are on the safe side
 STAND_IN_WALL = 4   # what the .scad files use when wall_t is not known
 WALLS = 4   # enough to make the posts solid
 MODELS = ("row_mount", "ring_mount", "fit_test", "outline", "drill_guide")
-SIZES = ("posts", "spacing", "ring_d", "hole_d", "slot_w", "slot_len", "wall_t", "max_depth", "standoff",
+SIZES = ("posts", "spacing", "ring_d", "hole_d", "slot_w", "slot_len", "wall_t", "screw_out", "max_depth", "standoff",
          "body_w", "body_h", "body_r", "slot_top")
 
 
@@ -82,6 +83,11 @@ def load():
         p["guessed"] = [k for k in ("hole_d", "slot_w") if p[k] is None]
         if "screw" in p:
             p["hole_d"], p["slot_w"] = (p[k] or typical for k, typical in zip(("hole_d", "slot_w"), SCREWS[p["screw"]]))
+        # The maker's own screw fits, so however far it reaches in is clear. Without its full length, add a thin head to the wall
+        p["clear"] = p["screw_out"] or (p["wall_t"] + THIN_HEAD if p["wall_t"] and p["basis"] == "manual" else None)
+        if p["wall_t"] is None and p["screw_out"]:
+            p["wall_t"] = p["screw_out"] - THIN_HEAD   # any thicker and the maker's screw would not hook on
+            p["guessed"].append("wall_t")
         p["reports"] = []
         products[p["id"]] = p
     for path in files("confirmations")[1:]:
@@ -203,12 +209,14 @@ def side_view(p):
     out += f'<rect class="post" x="{x - 12}" y="{y - half:.1f}" width="8" height="{2 * half:.1f}"/>'
     out += (f'<path class="post" d="M{x - 4} {y - neck:.1f}H{under:.1f}L{shoulder:.1f} {y - head:.1f}H{tip:.1f}V{y + head:.1f}'
             f'H{shoulder:.1f}L{under:.1f} {y + neck:.1f}H{x - 4}Z"/>')
-    about = "" if p["wall_t"] else "about "
-    out += across(x, x + w, y - half - 12, f"wall {wall:g}" if p["wall_t"] else "wall ?")
+    about = "about " if not p["wall_t"] or "wall_t" in p["guessed"] else ""
+    out += across(x, x + w, y - half - 12, f"wall {about}{wall:g}" if p["wall_t"] else "wall ?")
     out += across(x, tip, far + 30, f"our post, {about}{depth:.1f} deep")
     if limit:
         out += f'<path class="limit" d="M{x + limit * k:.1f} {y - half:.1f}V{far:.1f}"/>' + across(x, x + limit * k, far + 60, f"space inside, {limit:g} deep")
-    return f'<svg class="side" viewBox="0 0 240 {far + (72 if limit else 42):.0f}" role="img" aria-label="A post in the keyhole, from the side">{out}</svg>'
+    elif p["clear"]:
+        out += f'<path class="clear" d="M{x + p["clear"] * k:.1f} {y - half:.1f}V{far:.1f}"/>' + across(x, x + p["clear"] * k, far + 60, f"clear to {p['clear']:g}")
+    return f'<svg class="side" viewBox="0 0 240 {far + (72 if limit or p["clear"] else 42):.0f}" role="img" aria-label="A post in the keyhole, from the side">{out}</svg>'
 
 
 def drawings(p):
@@ -250,28 +258,30 @@ def drawings(p):
     neck_l = min(6 * k, 2 * math.sqrt(head * head - neck * neck))
     end = y - length * k
     close = (keyhole(x, y, hole * k, slot * k, length * k)
-             + f'<circle class="faint" cx="{x}" cy="{y:.1f}" r="{head:.1f}"/><circle class="faint" cx="{x}" cy="{end + neck_l / 2:.1f}" r="{head:.1f}"/>'
+             + f'<circle class="faint" cx="{x}" cy="{y:.1f}" r="{head:.1f}"/>'
              + f'<rect class="post" x="{x - neck:.1f}" y="{end:.1f}" width="{2 * neck:.1f}" height="{neck_l:.1f}" rx="{neck:.1f}"/>'
              + across(x - slot / 2 * k, x + slot / 2 * k, 32, f"slot {label['slot_w']}")
              + across(x - hole / 2 * k, x + hole / 2 * k, y + hole / 2 * k + 32, f"opening {label['hole_d']}"))
     if p["slot_len"]:
         close += down(end, y, x + hole / 2 * k + 14, f"{length:g}")
-        close += down(end, y + hole / 2 * k, x + hole / 2 * k + 54, f"{length + hole / 2:g} long")
+        close += down(end, y + hole / 2 * k, x + hole / 2 * k + 54, f"{length + hole / 2:g}")
     tall = y + hole / 2 * k + 45
-    notes = ["Sizes in mm, seen from the back as it hangs. Close up, our printed post (teal) goes in at the lower dashed circle and ends up at the upper one."
-             if p["spacing"] else "Sizes in mm, seen from the back. Close up, our printed post (teal) goes in at the lower dashed circle and slides to the upper one."]
+    notes = ["Sizes in mm, seen from the back as it hangs. Close up, our printed post goes in at the dashed circle and ends up at the teal part."
+             if p["spacing"] else "Sizes in mm, seen from the back. Close up, our printed post goes in at the dashed circle and slides to the teal part."]
     if not body:
         notes.append("The dashed outline of the object is a guess: we do not have its size.")
     if p["max_depth"]:
         notes.append("The red line is the first thing inside that our post could hit, so the post must be shorter than that.")
     if p["guessed"]:
-        notes.append("“About” sizes are typical for the screw, not measured.")
+        notes.append("“About” sizes are worked out from the screw, not measured.")
+    elif p["clear"]:
+        notes.append("The orange line is how far the maker's own screw reaches, so it is clear up to there.")
     if not p["slot_len"]:
         notes.append("Slot length is not known, so it is only a sketch.")
     return f"""<div class="drawings">
 <figure><svg viewBox="0 0 350 {height:.0f}" role="img" aria-label="Where the keyholes are">{where}</svg><figcaption>Where the keyholes are</figcaption></figure>
-<figure><svg class="close" viewBox="0 0 250 {tall:.0f}" role="img" aria-label="One keyhole close up">{close}</svg><figcaption>One keyhole, close up</figcaption></figure>
-<figure>{side_view(p)}<figcaption>Our printed post (teal) in the keyhole, from the side</figcaption></figure>
+<figure><svg class="close" viewBox="0 0 230 {tall:.0f}" role="img" aria-label="One keyhole close up">{close}</svg><figcaption>One keyhole, close up</figcaption></figure>
+<figure>{side_view(p)}<figcaption>Our post (teal), from the side</figcaption></figure>
 </div>
 <p><small>{" ".join(notes)}</small></p>"""
 
@@ -408,9 +418,9 @@ def product_page(p):
         facts += [("Object, width x height", f"{p['body_w']:g} x {p['body_h']:g} mm{corners}"), ("Top edge to the slots", size("slot_top"))]
     if p["ring_d"] and p["body_w"]:
         facts.append(("Object", f"{p['body_w']:g} mm across"))
-    facts += [("Round opening", size("hole_d")), ("Slot width", size("slot_w")), ("Wall thickness at the keyhole", size("wall_t")),
+    facts += [("Round opening", size("hole_d")), ("Slot width", size("slot_w")), ("Wall thickness at the keyhole", "About " * ("wall_t" in p["guessed"]) + size("wall_t")),
               ("Our printed post reaches", f"{post_depth(p):.1f} mm in from the outside" + ("" if p["wall_t"] else f", if the wall is {STAND_IN_WALL} mm")),
-              ("Space inside the object", f"{p['max_depth']:g} mm from the outside before anything is hit" if p["max_depth"] else "Not known, check yours")]
+              ("Space inside the object", f"{p['max_depth']:g} mm from the outside before anything is hit" if p["max_depth"] else f"At least {p['clear']:g} mm, from the screw the manual asks for. Check yours" if p["clear"] else "Not known, check yours")]
     if p["slot_len"]:
         facts.append(("Keyhole length", f"{p['slot_len'] + p['hole_d'] / 2:g} mm end to end, {p['slot_len']:g} mm from the middle of the opening"))
     if p["standoff"]:
@@ -433,7 +443,10 @@ def product_page(p):
                 f'<li>Fit test: {others(p, "test", "stl", "scad")}</li>')
 
     if not p["max_depth"]:
-        main += (f"\n<p><b>Check the depth first.</b> Our printed post goes about {post_depth(p):.0f} mm in from the outside. Make sure there is no display, "
+        known = ""
+        if p["clear"]:
+            known = f"The maker's own screw reaches about {p['clear']:g} mm in, so that much is clear. "
+        main += (f"\n<p><b>Check the depth first.</b> {known}Our printed post goes about {post_depth(p):.1f} mm in from the outside. Make sure there is no display, "
                  "battery or circuit board that close behind the keyhole.</p>")
     outline = outline_view = ""
     if has_outline(p):
