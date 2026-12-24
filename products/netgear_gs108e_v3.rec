@@ -4,6 +4,7 @@ product: GS108E (V3)
 kind: product
 spacing: 80
 screw: M3
+maker_screw: Supplied, "6.5 mm in diameter"
 screw_out: 3.2
 basis: manual
 size_source: https://www.downloads.netgear.com/files/GDC/GS108EV3/GS108Ev3_IG_EN.pdf | GS108Ev3 installation guide

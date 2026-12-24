@@ -5,6 +5,7 @@ kind: product
 link: https://www.tp-link.com/us/business-networking/poe-switch/tl-sf1005p/ | TP-Link product page
 spacing: 39
 screw: M3.5
+maker_screw: No. 4, 5, 6 or 8, at least 8.5 mm long
 wall_t: 1.5
 basis: manual
 size_source: https://static.tp-link.com/upload/manual/2024/202405/20240531/Wall-Mounting%20Guide_20240530.pdf | TP-Link wall mounting guide | Table of spacings for many switches

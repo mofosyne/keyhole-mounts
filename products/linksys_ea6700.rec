@@ -4,7 +4,9 @@ product: EA6700
 kind: product
 spacing: 82
 screw: M3.5
+head_min: 7
+head_max: 8
+head_t: 2
 screw_out: 3
 basis: manual
 size_source: https://downloads.linksys.com/downloads/userguide/MAN_EA6700_3425-00135_RevB00_CA.pdf | EA6700 user guide
-notes: Screw heads 7 to 8 mm wide, says the manual

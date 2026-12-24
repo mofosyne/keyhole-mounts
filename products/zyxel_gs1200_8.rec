@@ -4,5 +4,9 @@ product: GS1200-8
 kind: product
 spacing: 75
 screw: M3
+maker_screw: Tapping screw, 3 x 25 mm
+head_min: 6
+head_max: 6
+head_t: 1.75
 basis: manual
 size_source: https://download.zyxel.com/GS1200-5/user_guide/GS1200-5_V2.00_Ed2.pdf | GS1200 user's guide

@@ -4,6 +4,8 @@ product: TL-SG116
 kind: product
 spacing: 200
 screw: M3.5
+maker_screw: No. 4, 5 or 6, at least 8.5 mm long
 wall_t: 1.5
 basis: manual
+size_source: https://static.tp-link.com/upload/manual/2024/202405/20240531/Wall-Mounting%20Guide_20240530.pdf | TP-Link wall mounting guide | Table of spacings for many switches
 size_source: https://static.tp-link.com/upload/manual/2023/202304/20230411/7106509649_TL-SG108(UN)_IG.pdf | TL-SG108 installation guide

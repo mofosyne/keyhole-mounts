@@ -4,6 +4,10 @@ product: Archer AX1300
 kind: product
 spacing: 161.85
 screw: M3.5
+maker_screw: At least 9.7 mm long
+head_min: 4.8
+head_max: 8.34
+head_t: 3
 hole_d: 8.84
 slot_w: 4.3
 slot_len: 9.15

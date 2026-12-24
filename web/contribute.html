@@ -34,6 +34,7 @@ sign in, choose <b>Propose new file</b>, then <b>Create pull request</b>. GitHub
 <label>Slot width (mm) <input name="slot_w" type="number" step="any" min="0"></label>
 <label>Or the screw it suits <select name="screw"><option value=""></option><option>M3</option><option>M3.5</option><option>M4</option><option>M5</option></select>
 <small>Needed only if you cannot measure the opening and slot.</small></label>
+<label>What the manual says about the screw, in its words <input name="maker_screw" placeholder="No. 6, at least 16 mm long"></label>
 <label>Length of the whole keyhole, end to end (mm) <input name="keyhole_len" type="number" step="any" min="0"><small>Optional. Needs the opening diameter too.</small></label>
 <label>Thickness of the wall the keyhole is cut in (mm) <input name="wall_t" type="number" step="any" min="0"></label>
 <label>How far the manual says to leave the screw sticking out, head included (mm) <input name="screw_out" type="number" step="any" min="0"></label>
@@ -73,7 +74,7 @@ const makers = {
   product: f => ({
     name: `products/${slug(f.maker + " " + f.product)}.rec`,
     text: toRec([["id", slug(f.maker + " " + f.product)], ["maker", f.maker], ["product", f.product], ["kind", f.kind], ...lines(f.link).map(l => ["link", l]),
-      ...["posts", "spacing", "ring_d", "screw", "hole_d", "slot_w", "slot_len", "wall_t", "screw_out", "max_depth", "standoff", "body_w", "body_h", "slot_top", "basis"].map(k => [k, k === "slot_len" ? slotLen(f) : f[k]]),
+      ...["posts", "spacing", "ring_d", "screw", "maker_screw", "hole_d", "slot_w", "slot_len", "wall_t", "screw_out", "max_depth", "standoff", "body_w", "body_h", "slot_top", "basis"].map(k => [k, k === "slot_len" ? slotLen(f) : f[k]]),
       ...lines(f.size_source).map(l => ["size_source", l]), ["notes", f.notes]]),
   }),
 }

@@ -4,6 +4,10 @@ product: Archer BE670
 kind: product
 spacing: 160
 screw: M3.5
+maker_screw: At least 16 mm long
+head_min: 5.97
+head_max: 9.9
+head_t: 3
 hole_d: 10.4
 slot_w: 5.47
 slot_len: 10.9

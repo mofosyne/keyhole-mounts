@@ -4,6 +4,10 @@ product: Archer BE3600 Pro v1.6
 kind: product
 spacing: 157
 screw: M3.5
+maker_screw: At least 16 mm long
+head_min: 5.52
+head_max: 9.95
+head_t: 3
 hole_d: 10.45
 slot_w: 5.02
 slot_len: 10.9

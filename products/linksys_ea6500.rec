@@ -4,7 +4,9 @@ product: EA6500
 kind: product
 spacing: 82
 screw: M3.5
+head_min: 7
+head_max: 8
+head_t: 2
 screw_out: 3
 basis: manual
 size_source: https://www.notice-facile.com/en/manual/200055/linksys-ea6500 | EA6500 user manual | Copy hosted by a manuals site
-notes: Screw heads 7 to 8 mm wide, says the manual

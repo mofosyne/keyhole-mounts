@@ -5,6 +5,10 @@ kind: product
 link: https://www.tp-link.com/my/products/details/archer-be220.html | TP-Link product page
 spacing: 113
 screw: M3.5
+maker_screw: At least 16 mm long
+head_min: 5.22
+head_max: 10.02
+head_t: 3
 hole_d: 10.52
 slot_w: 4.72
 slot_len: 10.1

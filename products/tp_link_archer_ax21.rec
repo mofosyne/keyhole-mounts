@@ -5,6 +5,10 @@ kind: product
 link: https://www.tp-link.com/us/products/details/archer-ax21.html | TP-Link product page
 spacing: 197.65
 screw: M3.5
+maker_screw: Thread under 4 mm, at least 20 mm long
+head_min: 4.5
+head_max: 10
+head_t: 3
 hole_d: 10
 slot_w: 4.5
 slot_len: 9.8

@@ -27,7 +27,7 @@ STAND_IN_WALL = 4   # what the .scad files use when wall_t is not known
 MOUNT_DROP = 56     # how far a row mount reaches below the top end of the slots, with medium strips
 WALLS = 4   # enough to make the posts solid
 MODELS = ("row_mount", "ring_mount", "fit_test", "outline", "drill_guide")
-SIZES = ("posts", "spacing", "ring_d", "hole_d", "slot_w", "slot_len", "wall_t", "screw_out", "max_depth", "standoff",
+SIZES = ("posts", "spacing", "ring_d", "hole_d", "slot_w", "slot_len", "wall_t", "head_min", "head_max", "head_t", "screw_out", "max_depth", "standoff",
          "body_w", "body_h", "body_r", "slot_top")
 
 
@@ -204,6 +204,14 @@ def head_flare(p):
 def post_depth(p):
     """How deep a post goes in from the outside surface. Same sum as parts.scad, with its default gaps"""
     return (p["wall_t"] or STAND_IN_WALL) + 0.5 + head_flare(p) + 1
+
+
+def maker_screw(p):
+    """What the manual says about the screw, to compare with our post"""
+    lo, hi, thick = p["head_min"], p["head_max"], p["head_t"]
+    width = f"{lo:g} mm" if lo == hi else f"{lo:g} to {hi:g} mm"
+    head = f"Head {width} wide" + (f", {'' if lo == hi else 'up to '}{thick:g} mm thick" if thick else "") if lo else ""
+    return "<br>".join(html.escape(x) for x in (p.get("maker_screw"), head) if x)
 
 
 def side_view(p):
@@ -479,7 +487,9 @@ def product_page(p):
 
     facts = [("Keyholes", arrangement(p)), ("How it goes on", "Push on and twist" if p["ring_d"] else "Hang and let it drop")]
     if "screw" in p:
-        facts.append(("Suits a screw about", p["screw"]))
+        facts.append(("Suits a screw about", f"{p['screw']}<small>Our reading</small>"))
+    facts.append(("Screw the maker asks for", maker_screw(p) or "Not recorded"))
+    facts.append(("Our printed post's head", f"{p['slot_w'] - 0.8 + 2 * head_flare(p):.1f} mm wide, {head_flare(p) + 1:.1f} mm thick"))
     if has_outline(p):
         corners = f", {p['body_r']:g} mm corners" if p["body_r"] else ""
         facts += [("Object, width x height", f"{p['body_w']:g} x {p['body_h']:g} mm{corners}"), ("Top edge to the slots", size("slot_top"))]

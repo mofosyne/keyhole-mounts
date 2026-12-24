@@ -4,7 +4,7 @@ product: EdgeRouter Lite
 kind: product
 spacing: 100
 screw: M3
+maker_screw: Supplied, M2.9 x 20 mm
 wall_t: 2.5
 basis: manual
 size_source: https://dl.ubnt.com/guides/edgemax/EdgeRouter_Lite_UG.pdf | EdgeRouter Lite user guide
-notes: Manual supplies M2.9 screws

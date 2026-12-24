@@ -4,6 +4,10 @@ product: Archer AXE75 v2
 kind: product
 spacing: 143.9
 screw: M3.5
+maker_screw: At least 11 mm long
+head_min: 5.52
+head_max: 9.5
+head_t: 3
 hole_d: 10
 slot_w: 5.02
 slot_len: 9.5
