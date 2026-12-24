@@ -209,8 +209,10 @@ def post_depth(p):
 def maker_screw(p):
     """What the manual says about the screw, to compare with our post"""
     lo, hi, thick = p["head_min"], p["head_max"], p["head_t"]
-    width = f"{lo:g} mm" if lo == hi else f"{lo:g} to {hi:g} mm"
-    head = f"Head {width} wide" + (f", {'' if lo == hi else 'up to '}{thick:g} mm thick" if thick else "") if lo else ""
+    head = ""
+    if lo:
+        head = f"Head {lo:g} mm wide" if lo == hi else f"Head {lo:g} to {hi:g} mm wide"
+        head += f", {'' if lo == hi else 'up to '}{thick:g} mm thick" if thick else ""
     return "<br>".join(html.escape(x) for x in (p.get("maker_screw"), head) if x)
 
 
