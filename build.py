@@ -302,7 +302,8 @@ def product_page(p):
                 f'<li>Fit test: {others(p, "test", "stl", "scad")}</li>')
 
     pairs = 1 if p["ring_d"] else p["posts"]
-    strips = f"{pairs} pair{'s' if pairs > 1 else ''}"
+    strips = f"{pairs} pair{'s' if pairs > 1 else ''} ({2 * pairs} strips)"
+    small = "" if p["ring_d"] else "<small>Hanging something light? The same number of small pairs (16 x 54 mm) fits too. 3M rates those at up to 450 g a pair.</small>"
     screw = f", about {p['screw']} or {INCH[p['screw']]}" if "screw" in p else ""
     behind = f" Leave about {p['wall_t'] + 0.5:g} mm behind the head." if p["wall_t"] else ""
     reports = "".join(
@@ -324,7 +325,7 @@ def product_page(p):
 <p>Print with 0.2 mm layers, <b>{WALLS} walls</b> and no supports. Use the STL in any slicer, or the .scad to change sizes.</p>
 <h2>What you need</h2>
 <p>Either strips <b>or</b> screws:</p>
-<ul><li><b>Strips:</b> the mount, and {strips} of Command medium picture hanging strips (19 x 70 mm).</li>
+<ul><li><b>Strips:</b> the mount, and {strips} of Command medium picture hanging strips (19 x 70 mm).{small}</li>
 <li><b>Screws:</b> the drill guide or paper template, and {p["posts"]} pan head screws{screw}, with wall plugs to suit your wall.
 <small>To fit this keyhole, the head must be under {p["hole_d"]:g} mm wide and the thread under {p["slot_w"]:g} mm.{behind}</small></li></ul>
 <p><a href="../../howto.html">How to print and hang it</a></p>
