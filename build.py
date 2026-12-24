@@ -269,7 +269,7 @@ def drawings(p):
     notes = ["Sizes in mm, seen from the back as it hangs. Close up, our printed post goes in at the dashed circle and ends up at the teal part."
              if p["spacing"] else "Sizes in mm, seen from the back. Close up, our printed post goes in at the dashed circle and slides to the teal part."]
     if not body:
-        notes.append("The dashed outline of the object is a guess: we do not have its size.")
+        notes.append("The dashed outline is a guess. We do not know the size of the object, or where on it the keyholes sit.")
     if p["max_depth"]:
         notes.append("The red line is the first thing inside that our post could hit, so the post must be shorter than that.")
     if p["guessed"]:
