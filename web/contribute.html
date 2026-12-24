@@ -26,7 +26,8 @@ sign in, choose <b>Propose new file</b>, then <b>Create pull request</b>. GitHub
 
 <h2>Add a product</h2>
 <form id="product">
-<label>Product and version <input name="product" required placeholder="Maker Model (hardware version)"></label>
+<label>Maker <input name="maker"><small>The brand, or the designer of a 3D print. Leave blank if it has none.</small></label>
+<label>Model, and the version if sizes differ <input name="product" required placeholder="TL-SG105 (V9)"></label>
 <label>What is it? <select name="kind"><option value="product">Something you buy</option><option value="print">Something you 3D print</option></select></label>
 <label>Product page, or where to get the 3D print <textarea name="link" rows="2" placeholder="https://"></textarea>
 <small>One per line. You can add a name and description: https://example.com | Name | Description</small></label>
@@ -66,8 +67,8 @@ const makers = {
       ["result", f.result], ["settings", f.settings], ["printer", f.printer], ["material", f.material], ["notes", f.notes]]),
   }),
   product: f => ({
-    name: `products/${slug(f.product)}.rec`,
-    text: toRec([["id", slug(f.product)], ["product", f.product], ["kind", f.kind], ...lines(f.link).map(l => ["link", l]),
+    name: `products/${slug(f.maker + " " + f.product)}.rec`,
+    text: toRec([["id", slug(f.maker + " " + f.product)], ["maker", f.maker], ["product", f.product], ["kind", f.kind], ...lines(f.link).map(l => ["link", l]),
       ...["posts", "spacing", "ring_d", "screw", "hole_d", "slot_w", "slot_len", "wall_t", "standoff", "basis"].map(k => [k, f[k]]),
       ...lines(f.size_source).map(l => ["size_source", l]), ["notes", f.notes]]),
   }),

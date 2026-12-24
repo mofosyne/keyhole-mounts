@@ -1,5 +1,6 @@
 id: ubiquiti_edgerouter_lite
-product: Ubiquiti EdgeRouter Lite
+maker: Ubiquiti
+product: EdgeRouter Lite
 kind: product
 spacing: 100
 screw: M3

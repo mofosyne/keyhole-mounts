@@ -64,7 +64,8 @@ The fields are explained in [`products/00-schema.rec`](products/00-schema.rec) a
 
 ```
 id: boklu_trmnl_7_5_case
-product: TRMNL 7.5 case by boklu
+maker: boklu
+product: TRMNL 7.5 case
 kind: print
 link: https://www.printables.com/model/1845014-slim-wall-mounted-framehousing-for-the-seeed-trmnl | Printables | STEP, STL and 3MF files
 spacing: 125
@@ -76,7 +77,8 @@ To query it all at once:
 
 ```
 python3 build.py rec > all.rec
-recsel -t Product -e 'spacing = 125' -p product all.rec
+recsel -t Product -e 'spacing = 125' -p maker,product all.rec
+recsel -t Product -e 'maker = "TP-Link"' -p product all.rec
 ```
 
 A product counts as tested once someone reports that a mount fits without changes.

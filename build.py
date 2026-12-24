@@ -54,8 +54,11 @@ def load():
         p = read(path)
         if p.get("id") != path.stem:
             sys.exit(f"{path}: id must match the file name")
-        if re.search(r'[,:\[\]"\\\n]', p["product"]):
-            sys.exit(f'{path}: product cannot contain , : [ ] \\ or "')
+        if "\n" in p["product"] + p.get("maker", ""):
+            sys.exit(f"{path}: product and maker must each be one line")
+        maker = p.get("maker")
+        p["name"] = (p["product"] if not maker else
+                     f"{p['product']} by {maker}" if p["kind"] == "print" else f"{maker} {p['product']}")
         if "screw" not in p and not ("hole_d" in p and "slot_w" in p):
             sys.exit(f"{path}: needs screw, or both hole_d and slot_w")
         if p.get("basis") == "manual" and "size_source" not in p:
@@ -80,7 +83,7 @@ def load():
         if c.get("product") not in products:
             sys.exit(f"{path}: no product with id {c.get('product')}")
         products[c["product"]]["reports"].append(c)
-    return sorted(products.values(), key=lambda p: p["product"].lower())
+    return sorted(products.values(), key=lambda p: p["name"].lower())
 
 
 def all_records():
@@ -99,7 +102,7 @@ def standalone(model):
 
 def make(what, model, p, **sizes):
     """The model with this product's sizes filled in, and its STL"""
-    text = f"// Sizes for: {p['product']}\n" + standalone(model)
+    text = f"// Sizes for: {p['name']}\n" + standalone(model)
     for name, value in sizes.items():
         line = f"{name} = {value:g};" if value is not None else r"\g<0> // NOT KNOWN for this product: measure yours"
         text, found = re.subn(rf"(?m)^{name} = [\d.]+;", line, text, count=1)
@@ -139,7 +142,7 @@ def paper_guide(p):
         keep = "Keep the dashed line level."
     cross = "".join(f'<circle cx="{x:.3f}" cy="{y:.3f}" r="4"/><path d="M{x - 9:.3f} {y:.3f}h18M{x:.3f} {y - 9:.3f}v18"/>'
                     for x, y in points)
-    name = html.escape(p["product"])
+    name = html.escape(p["name"])
     return f"""<!doctype html>
 <html lang="en"><meta charset="utf-8"><title>{name} drilling template</title>
 <style>@page{{size:A4 landscape;margin:0}}body{{margin:0}}svg{{display:block}}</style>
@@ -199,11 +202,13 @@ def index(products):
         css, label = status(p)
         what = "3D print" if p["kind"] == "print" else "Product"
         where = f": {anchors(p['link'])}" if p["link"] else ""
-        rows += f"""<tr><td><a href="products/{p["id"]}/"><b>{html.escape(p["product"])}</b></a><small>{what}{where}</small></td>
+        rows += f"""<tr data-maker="{html.escape(p.get("maker", ""))}"><td><a href="products/{p["id"]}/"><b>{html.escape(p["name"])}</b></a><small>{what}{where}</small></td>
 <td>{arrangement(p)}</td>
 <td><span class="tag {css}">{label}</span></td>
 <td><a href="products/{p["id"]}/">3D preview and downloads</a></td></tr>
 """
+    names = sorted({p["maker"] for p in products if "maker" in p}, key=str.lower)
+    makers = "".join(f"<option>{html.escape(m)}</option>" for m in names)
     return page("keyhole-mounts", f"""<h1>keyhole-mounts</h1>
 <p>Wall mounts for anything with keyhole slots. Hang it on adhesive strips, or use a drill guide for screws.</p>
 <p><b>Not listed?</b> Open one of these in OpenSCAD and type in your sizes:</p>
@@ -214,12 +219,14 @@ def index(products):
 <p><b>Measure your own unit first.</b> Most sizes come from manuals, and makers change the spacing between
 hardware versions of the same model. Nothing here is load tested, and power boards should not hang on adhesive strips.</p>
 <p><a href="contribute.html">Add a product or report a fit</a> · <a href="{REPO}">GitHub repo</a> · <a href="keyhole-mounts.rec">All data (recfile)</a></p>
-<p><label>Find a product<br><input id="q" type="search" autocomplete="off"></label></p>
+<p class="find"><label>Find a product<br><input id="q" type="search" autocomplete="off"></label>
+<label>Maker<br><select id="maker" autocomplete="off"><option value="">All makers</option>{makers}</select></label></p>
 <div class="wrap"><table><thead><tr><th>Hangs</th><th>Keyholes</th><th>Status</th><th>Files</th></tr></thead><tbody>
 {rows}</tbody></table></div>
 <script>
-q.oninput = () => document.querySelectorAll("tbody tr").forEach(
-  tr => tr.hidden = !tr.textContent.toLowerCase().includes(q.value.toLowerCase()))
+const search = document.querySelector("#q"), maker = document.querySelector("#maker")
+search.oninput = maker.oninput = () => document.querySelectorAll("tbody tr").forEach(tr => tr.hidden =
+  !tr.textContent.toLowerCase().includes(search.value.trim().toLowerCase()) || (maker.value && tr.dataset.maker !== maker.value))
 </script>
 """)
 
@@ -257,8 +264,8 @@ def product_page(p):
         + "".join(f"<small>{e(k.replace('_', ' '))}: {e(c[k])}</small>"
                   for k in ("by", "hw_version", "settings", "printer", "material", "notes") if k in c) + "</li>\n"
         for c in p["reports"])
-    return page(f"{p['product']} - keyhole-mounts", f"""<p><a href="../../">All products</a> · <a href="{REPO}">GitHub repo</a></p>
-<h1>{e(p["product"])}</h1>
+    return page(f"{p['name']} - keyhole-mounts", f"""<p><a href="../../">All products</a> · <a href="{REPO}">GitHub repo</a></p>
+<h1>{e(p["name"])}</h1>
 <p><span class="tag {css}">{label}</span></p>
 <p>{e(p.get("notes", ""))}</p>
 <div class="view"><div id="view" data-src="{p["id"]}-mount.stl"></div>
@@ -286,7 +293,7 @@ def site(products):
         make_all(p)
         (folder(p) / "index.html").write_text(product_page(p), encoding="utf-8")
         (folder(p) / f"{p['id']}-paper.html").write_text(paper_guide(p), encoding="utf-8")
-    options = "".join(f'<option value="{p["id"]}">{html.escape(p["product"])}</option>' for p in products)
+    options = "".join(f'<option value="{p["id"]}">{html.escape(p["name"])}</option>' for p in products)
     contribute = (ROOT / "web" / "contribute.html").read_text(encoding="utf-8")
     (SITE / "contribute.html").write_text(contribute.replace("@REPO@", REPO).replace("@OPTIONS@", options), encoding="utf-8")
     (SITE / "index.html").write_text(index(products), encoding="utf-8")

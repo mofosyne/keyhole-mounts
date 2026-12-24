@@ -3,6 +3,8 @@
 # id:       maker, model, then version if sizes differ: tp_link_tl_sg105_52mm.
 #           It becomes the web address, so do not change it later
 #
+# maker:    brand, or the designer of a 3D print. Leave out if it has none
+# product:  model name without the maker, plus the version if sizes differ
 # kind:     product = something you buy, print = something you 3D print
 # link:     product page, or where to download the 3D print. Repeat the line if
 #           it is on more than one site
@@ -30,7 +32,7 @@
 %doc: Things that hang on two keyholes
 %key: id
 %mandatory: product kind basis
-%allowed: id product kind link posts spacing ring_d screw hole_d slot_w slot_len wall_t standoff basis size_source notes
+%allowed: id maker product kind link posts spacing ring_d screw hole_d slot_w slot_len wall_t standoff basis size_source notes
 %type: id regexp /^[a-z0-9_]+$/
 %type: posts range 1 6
 %type: spacing,ring_d,hole_d,slot_w,slot_len,wall_t,standoff real

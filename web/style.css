@@ -16,3 +16,4 @@ pre { background: var(--soft); padding: .8rem; overflow-x: auto; min-height: 3re
 #view { height: 24rem; max-height: 70vh; border-radius: .4rem; background: #e9ebee; color: #222; display: grid; place-items: center; overflow: hidden; touch-action: none }
 .facts { min-width: 0; width: auto }
 .facts th { font-weight: 600; padding-left: 0 }
+.find { display: flex; flex-wrap: wrap; gap: 1rem }
