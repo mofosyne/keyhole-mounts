@@ -246,6 +246,7 @@ def drawings(p):
     close += across(x - hole / 2 * k, x + hole / 2 * k, y + hole / 2 * k + 32, label["hole_d"])
     if p["slot_len"]:
         close += down(y - length * k, y, x + hole / 2 * k + 14, f"{length:g}")
+        close += down(y - length * k, y + hole / 2 * k, x + hole / 2 * k + 58, f"{length + hole / 2:g}")
     tall = y + hole / 2 * k + 45
     notes = ["Sizes in mm, seen from the back as it hangs."]
     if p["max_depth"]:
@@ -256,7 +257,7 @@ def drawings(p):
         notes.append("Slot length is not known, so it is only a sketch.")
     return f"""<div class="drawings">
 <figure><svg viewBox="0 0 350 {height:.0f}" role="img" aria-label="Where the keyholes are">{where}</svg><figcaption>Where the keyholes are</figcaption></figure>
-<figure><svg class="close" viewBox="0 0 190 {tall:.0f}" role="img" aria-label="One keyhole close up">{close}</svg><figcaption>One keyhole, close up</figcaption></figure>
+<figure><svg class="close" viewBox="0 0 215 {tall:.0f}" role="img" aria-label="One keyhole close up">{close}</svg><figcaption>One keyhole, close up</figcaption></figure>
 <figure>{side_view(p)}<figcaption>A post in it, from the side</figcaption></figure>
 </div>
 <p><small>{" ".join(notes)}</small></p>"""
@@ -396,7 +397,7 @@ def product_page(p):
               ("Post goes in", f"{post_depth(p):.1f} mm from the outside" + ("" if p["wall_t"] else f", if the wall is {STAND_IN_WALL} mm")),
               ("Room inside", f"{p['max_depth']:g} mm from the outside" if p["max_depth"] else "Not known, check yours")]
     if p["slot_len"]:
-        facts.append(("Slot length", size("slot_len")))
+        facts.append(("Keyhole length", f"{p['slot_len'] + p['hole_d'] / 2:g} mm end to end, {p['slot_len']:g} mm from the middle of the opening"))
     if p["standoff"]:
         facts.append(("Held off the plate by", size("standoff")))
     if p["link"]:
