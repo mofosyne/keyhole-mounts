@@ -13,7 +13,7 @@ Getting two screws in exactly the right place is annoying, and renters often can
 
 The strip mounts stick to the wall with adhesive strips, sized for Command medium picture hanging strips by default. No drilling.
 
-**Status: new. One mount has been printed and fits so far, the TRMNL case. Nothing has been load tested.** Most sizes come from manuals. Makers change the spacing between hardware versions of the same model, so measure your own unit first. Do not hang power boards or anything heavy on adhesive strips.
+**Status: new. One mount has been printed and fits, the TRMNL 7.5 case. Nothing has been load tested yet.** Most sizes come from manuals. Makers change the spacing between hardware versions of the same model, so measure your own unit first. Do not hang power boards or anything heavy on adhesive strips.
 
 **[Browse products, 3D previews and downloads](https://mofosyne.github.io/keyhole-mounts/)**
 
