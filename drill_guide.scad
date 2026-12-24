@@ -1,5 +1,5 @@
 // Drill guide: holes at the right spacing, for hanging something on ordinary screws.
-// https://github.com/mofosyne/keyhole-mounts
+// https://github.com/mofosyne/keyhole-mounts (MIT licence, (c) 2026 mofosyne and contributors)
 //
 // Hold it to the wall, mark or drill through the holes, then take it away.
 

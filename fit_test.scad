@@ -1,5 +1,5 @@
 // Fit test: one post on a small pad. Print this before a full mount.
-// https://github.com/mofosyne/keyhole-mounts
+// https://github.com/mofosyne/keyhole-mounts (MIT licence, (c) 2026 mofosyne and contributors)
 //
 // It checks the post, not the distance between posts.
 // Print with the same settings as the mount: 0.2 mm layers, 4 walls, no supports.

@@ -1,6 +1,6 @@
 // Ring mount: for round things with keyholes in a circle. Push it on and twist.
 // One adhesive strip runs through the middle, with thin arms out to the posts.
-// https://github.com/mofosyne/keyhole-mounts
+// https://github.com/mofosyne/keyhole-mounts (MIT licence, (c) 2026 mofosyne and contributors)
 //
 // Print flat on its back: 0.2 mm layers, 4 walls, no supports. Not load tested: try the fit before
 // sticking it to a wall. Do not hang power boards or anything heavy on strips.

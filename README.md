@@ -93,6 +93,15 @@ GitHub Actions checks and builds every push and pull request, and publishes `mai
 
 To build it yourself, install OpenSCAD, recutils and xvfb, then run `python3 build.py site`.
 
+## Licence
+
+- **Code, models and generated files:** [MIT](LICENSE). Print, sell or change them, and keep the notice if you share the files.
+- **Data in `products/` and `confirmations/`:** [CC0](LICENSE-DATA). Use it for anything, no credit needed.
+
+Anything you contribute is shared under the same terms. The products themselves, and the 3D prints linked here, belong to their makers and have their own licences.
+
+This project was written almost entirely with an AI assistant (Claude), so check the fit before you trust it.
+
 ## Credits
 
 The default preset fits [boklu's TRMNL 7.5" case](https://www.printables.com/model/1845014-slim-wall-mounted-framehousing-for-the-seeed-trmnl). Command is a trademark of 3M, which has nothing to do with this project.
