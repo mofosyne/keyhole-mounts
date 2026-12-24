@@ -26,3 +26,4 @@ nav [aria-current] { color: inherit; font-weight: 600; text-decoration: none }
 .cards img { width: 100%; height: auto; aspect-ratio: 4 / 3 }
 .button { display: inline-block; padding: .7rem 1.2rem; margin-bottom: .3rem; border-radius: .4rem; background: #2b62a8; color: #fff; font-weight: 600; text-decoration: none }
 .button:hover { background: #1f4c86 }
+footer { margin-top: 3rem; padding-top: .8rem; border-top: 1px solid var(--line) }

@@ -222,7 +222,7 @@ def page(title, body, here, up=""):
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(title)}</title><link rel="stylesheet" href="{up}style.css"></head><body>
 <nav><b>keyhole-mounts</b>{menu}<a href="{REPO}">GitHub</a></nav>
-{body}</body></html>
+{body}<footer><a href="{up}about.html">About this project, and how AI was used</a></footer></body></html>
 """
 
 
@@ -348,7 +348,7 @@ def site(products):
         (folder(p) / f"{p['id']}-paper.html").write_text(paper_guide(p), encoding="utf-8")
     options = "".join(f'<option value="{p["id"]}">{html.escape(p["name"])}</option>' for p in products)
     screws = "".join(f"<tr><td>{name}</td><td>{hole:g}</td><td>{slot:g}</td></tr>\n" for name, (hole, slot) in SCREWS.items())
-    for name, title in (("custom", "Make your own"), ("howto", "How to"), ("contribute", "Contribute")):
+    for name, title in (("custom", "Make your own"), ("howto", "How to"), ("about", "About"), ("contribute", "Contribute")):
         body = (ROOT / "web" / f"{name}.html").read_text(encoding="utf-8")
         for mark, value in (("@REPO@", REPO), ("@OPTIONS@", options), ("@SCREWS@", screws)):
             body = body.replace(mark, value)
