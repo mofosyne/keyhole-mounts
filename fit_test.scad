@@ -15,7 +15,7 @@ slot_w = 4;
 wall_t = 4;
 // Outside surface to the first thing a post could hit inside, such as a display. 0 if you do not know
 max_depth = 0;
-// Room behind the object for cables. More room means more pull on the strips
+// Extra room behind the object, for cables or its rubber feet. More room means more pull on the strips
 standoff = 0;
 
 /* [Fit] */
@@ -33,8 +33,8 @@ foot = 1;
 /* [Hidden] */
 $fn = 64;
 
-check_depth(post_depth(hole_d, slot_w, wall_t, neck_gap, head_gap, wall_gap), max_depth);
+check_depth(post_depth(hole_d, slot_w, wall_t, neck_gap, head_gap, wall_gap, max_depth), max_depth);
 
 linear_extrude(1) rrect(20, 20, 3);
 translate([0, 0, 0.99]) for (a = [0, 90]) rotate(a) spine(3, 18, foot + 0.01);
-translate([0, 0, 0.99]) post(hole_d, slot_w, wall_t, standoff, neck_max, neck_gap, head_gap, wall_gap, foot);
+translate([0, 0, 0.99]) post(hole_d, slot_w, wall_t, max_depth, standoff, neck_max, neck_gap, head_gap, wall_gap, foot);

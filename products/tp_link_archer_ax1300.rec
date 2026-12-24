@@ -4,6 +4,15 @@ product: Archer AX1300
 kind: product
 spacing: 161.85
 screw: M3.5
+hole_d: 8.84
+slot_w: 4.3
+slot_len: 9.15
+wall_t: 1.9
+max_depth: 4.9
+standoff: 1.8
+body_w: 216.9
+body_h: 115.8
+slot_top: 34.3
 basis: manual
 size_source: https://www.tp-link.com/us/document/121225/ | TP-Link installation guide
-notes: Manual is unclear on how far the screw sticks out
+notes: A plate 3 mm behind the wall stops the screw heads, so there is little room. Keyhole sizes are from TP-Link's drawing. The body and slot positions are scaled from it, good to about 1 mm

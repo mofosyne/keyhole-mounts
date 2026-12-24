@@ -1,0 +1,9 @@
+product: tp_link_archer_ax1300
+date: 2026-12-25
+method: drawing
+source: https://www.tp-link.com/us/document/121225/ | TP-Link installation guide | Wall mounting diagram, under Position Your Router
+across: 50
+down: 37.7
+measured: In a 0.825x view of the drawing, 241 px for 161.85 mm, so 1.489 px/mm. Body x 717 to 1040, y 204 to 377. Opening middle y 269, slot top y 255
+check: The two slot ends are 14 mm apart on the drawing and measure 14 mm. No published body size found
+limits: The opening is 9.49 mm across but only 8.84 mm wide, so we use 8.84

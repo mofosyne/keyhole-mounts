@@ -19,7 +19,7 @@ slot_w = 4;
 wall_t = 4;
 // Outside surface to the first thing a post could hit inside, such as a display. 0 if you do not know
 max_depth = 0;
-// Room behind the object for cables. More room means more pull on the strips
+// Extra room behind the object, for cables or its rubber feet. More room means more pull on the strips
 standoff = 0;
 
 /* [Strips] */
@@ -59,7 +59,7 @@ neck_l = min(neck_max, 2 * sqrt(ring_d / 2 * neck_gap));    // a straight neck i
 echo(str("Did it fit? Tell us: https://mofosyne.github.io/keyhole-mounts/contribute.html?made=mount&posts=", posts, "&ring_d=", ring_d,
     "&hole_d=", hole_d, "&slot_w=", slot_w, "&wall_t=", wall_t, "&standoff=", standoff,
     "&neck_gap=", neck_gap, "&head_gap=", head_gap, "&wall_gap=", wall_gap, "&foot=", foot));
-check_depth(post_depth(hole_d, slot_w, wall_t, neck_gap, head_gap, wall_gap), max_depth);
+check_depth(post_depth(hole_d, slot_w, wall_t, neck_gap, head_gap, wall_gap, max_depth), max_depth);
 
 module outline() {
     // the offset pair rounds the inside corners
@@ -81,4 +81,4 @@ translate([0, 0, plate_t - 0.01]) {
 }
 // the slots run around the ring, so the posts are turned to match
 for (a = turns) rotate(a) translate([0, ring_d / 2, plate_t - 0.01]) rotate(90)
-    post(hole_d, slot_w, wall_t, standoff, neck_l, neck_gap, head_gap, wall_gap, foot);
+    post(hole_d, slot_w, wall_t, max_depth, standoff, neck_l, neck_gap, head_gap, wall_gap, foot);

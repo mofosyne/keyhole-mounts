@@ -195,16 +195,22 @@ def keyhole(x, y, hole, slot, length):
             f'V{y - neck:.1f}A{r:.1f} {r:.1f} 0 1 1 {x - s:.1f} {y - neck:.1f}Z"/>')
 
 
+def head_flare(p):
+    """How far our post's head sticks out past its neck. Same sum as parts.scad"""
+    widest = ((p["hole_d"] - 1) - (p["slot_w"] - 0.8)) / 2
+    return min(widest, p["max_depth"] - 0.3 - p["wall_t"] - 1.5) if p["max_depth"] and p["wall_t"] else widest
+
+
 def post_depth(p):
     """How deep a post goes in from the outside surface. Same sum as parts.scad, with its default gaps"""
-    return (p["wall_t"] or STAND_IN_WALL) + 0.5 + ((p["hole_d"] - 1) - (p["slot_w"] - 0.8)) / 2 + 1
+    return (p["wall_t"] or STAND_IN_WALL) + 0.5 + head_flare(p) + 1
 
 
 def side_view(p):
     """Cut through one keyhole from the side of the post: the wall, the post, and the first thing it could hit"""
     wall, depth, limit = p["wall_t"] or STAND_IN_WALL, post_depth(p), p["max_depth"]
     k = 170 / max(depth + 3, limit or 0)
-    slot, neck, head = p["slot_w"] / 2 * k, (p["slot_w"] / 2 - 0.4) * k, (p["hole_d"] / 2 - 0.5) * k
+    slot, neck, head = p["slot_w"] / 2 * k, (p["slot_w"] / 2 - 0.4) * k, (p["slot_w"] / 2 - 0.4 + head_flare(p)) * k
     half = max(head, 40) + 12
     x, y = 45, half + 35                         # x is the outside surface, y the middle of the post
     tip, shoulder, w = x + depth * k, x + (depth - 1) * k, wall * k
@@ -242,7 +248,7 @@ def drawings(p):
         height = 285 if body else 250
     else:
         body = has_outline(p)
-        beside = not body and p["position"] and p["position"]["left_right"] == "one_side"
+        beside = not body and p["position"] and "placed" in p["position"]
         width, tall, above = ((p["body_w"], p["body_h"], p["slot_top"]) if body else
                               (1.35 * p["spacing"] + 2 * hole, max(0.6 * p["spacing"], 5 * hole), 1.5 * hole))
         k = min(270 / width, 190 / tall)
@@ -268,8 +274,9 @@ def drawings(p):
     k = min(80 / hole, 150 / (hole / 2 + length))
     x, y = 95, 45 + length * k
     # the post, with the default gaps: the head goes in at the opening, then the neck slides to the end of the slot
-    head, neck = (hole / 2 - 0.5) * k, (slot / 2 - 0.4) * k
-    neck_l = min(6 * k, 2 * math.sqrt(head * head - neck * neck))
+    neck = (slot / 2 - 0.4) * k
+    head = neck + head_flare(p) * k
+    neck_l = min(6 * k, 2 * math.sqrt(((hole / 2 - 0.5) * k) ** 2 - neck * neck))
     end = y - length * k
     close = (keyhole(x, y, hole * k, slot * k, length * k)
              + f'<circle class="faint" cx="{x}" cy="{y:.1f}" r="{head:.1f}"/>'
@@ -419,7 +426,18 @@ search.oninput = maker.oninput = () => document.querySelectorAll("tbody tr").for
 """, here="./")
 
 
-SITS = {"centred": "Centred", "one_side": "Along one side", "not_known": "Not known", "top": "Near the top", "middle": "In the middle", "bottom": "Near the bottom"}
+
+
+def sits(position, key, first, last):
+    """In words, where a percentage puts the keyholes. Within 2% of the middle is centred, as pictures are no better than that"""
+    if key not in position:
+        return position.get("placed", "Not known")
+    percent = float(position[key])
+    off = abs(percent - 50)
+    where = "Centred" if off <= 2 else "Partly centred" if off <= 15 else first if percent < 50 else last
+    return f"{where} ({percent:g}%)"
+
+
 METHOD = {"cad": "Its CAD file", "drawing": "Scaled from a drawing", "photo": "From a photo"}
 
 
@@ -429,16 +447,16 @@ def evidence(p):
     if not c:
         return "<p>Not known. If you have one, <a href=\"../../contribute.html\">measure it for us</a>.</p>"
     link = anchors([c["source"]], describe=True) + (f"<small>Page {e(c['page'])}</small>" if "page" in c else "")
-    rows = [("Left to right", SITS[c["left_right"]]), ("Up and down", SITS[c["up_down"]]), ("How we know", METHOD[c["method"]]), ("Source", link),
+    rows = [("Across", sits(c, "across", "To the left", "To the right")), ("Down", sits(c, "down", "Near the top", "Near the bottom")), ("How we know", METHOD[c["method"]]), ("Source", link),
             ("Measured", e(c["measured"])), ("Check", e(c["check"]))] + ([("Limits", e(c["limits"]))] if "limits" in c else [])
     return '<table class="facts">' + "".join(f"<tr><th>{k}</th><td>{v}</td></tr>\n" for k, v in rows) + "</table>"
 
 
 def positions(products):
     """Every product whose keyhole position we have evidence for"""
-    rows = "".join(f'<tr><td><a href="products/{p["id"]}/">{html.escape(p["name"])}</a></td><td>{SITS[p["position"]["left_right"]]}</td>'
-                   f'<td>{SITS[p["position"]["up_down"]]}</td><td>{METHOD[p["position"]["method"]]}</td></tr>\n' for p in products if p["position"])
-    return f"<tr><th>Product</th><th>Left to right</th><th>Up and down</th><th>How we know</th></tr>\n{rows}"
+    rows = "".join(f'<tr><td><a href="products/{p["id"]}/">{html.escape(p["name"])}</a></td><td>{sits(p["position"], "across", "To the left", "To the right")}</td>'
+                   f'<td>{sits(p["position"], "down", "Near the top", "Near the bottom")}</td><td>{METHOD[p["position"]["method"]]}</td></tr>\n' for p in products if p["position"])
+    return f"<tr><th>Product</th><th>Across</th><th>Down</th><th>How we know</th></tr>\n{rows}"
 
 
 def button(p, what, name):
@@ -504,7 +522,8 @@ def product_page(p):
         if below > 0:
             main += f"\n<p><b>The mount is taller than this object.</b> It would show about {below:.0f} mm below it, and the strip tabs a little more.</p>"
     if has_outline(p):
-        outline = f'<li>Outline: {others(p, "outline", "stl", "scad")}<small>Optional. Slips over the posts to show where it will hang, so you can get it level. Lift it off after.</small></li>\n'
+        wide = f" It is {p['body_w']:g} mm wide, so check that it fits your printer." if p["body_w"] > 200 else ""
+        outline = f'<li>Outline: {others(p, "outline", "stl", "scad")}<small>Optional. Slips over the posts to show where it will hang, so you can get it level. Lift it off after.{wide}</small></li>\n'
         outline_view = f' <button data-src="{p["id"]}-outline.stl">Outline</button>'
     pairs = 1 if p["ring_d"] else p["posts"]
     strips = f"{pairs} pair{'s' if pairs > 1 else ''} ({2 * pairs} strips)"

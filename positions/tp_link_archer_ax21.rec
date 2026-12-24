@@ -1,0 +1,9 @@
+product: tp_link_archer_ax21
+date: 2026-12-25
+method: drawing
+source: https://www.tp-link.com/us/document/109182/ | TP-Link installation guide | Wall mounting diagram, under Position Your Router
+across: 50
+down: 44.8
+measured: In a 2.87x view, 344 px for 197.65 mm, so 1.741 px/mm. Body x 852 to 1308, y 182 to 402. Opening middle y 281, slot top y 264
+check: Width comes out 261.4 mm and the product page says 261.1 mm
+limits: The foot height is not on the drawing. We take it as 3 mm, from the guide saying the screw sticks out about 9 mm

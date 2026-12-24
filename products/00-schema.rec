@@ -17,7 +17,7 @@
 # Keyholes in a ring (push on and twist): give ring_d, the diameter of the circle
 # through the keyhole centres, and posts, how many there are.
 #
-# standoff: room the object needs behind it, such as for cables. Blank if none
+# standoff: room the object needs behind it, such as for cables or the height of its rubber feet. Blank if none
 # basis:    manual   = from the maker's manual, nobody has checked a real one
 #           measured = from the real thing or its CAD file
 # screw:    the screw the keyhole suits, stands in for hole_d or slot_w when missing

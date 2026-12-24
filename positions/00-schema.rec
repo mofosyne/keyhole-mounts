@@ -6,8 +6,10 @@
 #             photo   = scaled or judged from a photo
 # source:     where the picture is: URL | name | description. Link to it, do not copy it here
 # page:       page of the document
-# left_right: as the maker means it to hang. one_side = both keyholes are along one side
-# up_down:    top = near the top edge. not_known = the picture cannot settle it
+# across:     how far across the object the middle of the two openings is, as a percentage of
+#             its width from the left, seen from the back. 50 = dead centre
+# down:       the same, down from the top edge. A ratio works even when the scale is not known
+# placed:     in words, when a picture is too skewed for even a ratio
 # measured:   the points measured and the sum, so that anyone can repeat it
 # check:      how the result compares with a size the maker does publish. Without one, say so
 # limits:     what this evidence does not show
@@ -15,11 +17,10 @@
 %rec: Position
 %doc: Where the keyholes sit on an object, and how we know
 %key: product
-%mandatory: product date method source left_right up_down measured check
-%allowed: product date by method source page left_right up_down measured check limits
+%mandatory: product date method source measured check
+%allowed: product date by method source page across down placed measured check limits
 %type: product rec Product
 %type: date date
 %type: method enum cad drawing photo
-%type: left_right enum centred one_side not_known
-%type: up_down enum top middle bottom not_known
+%type: across,down real
 %type: source regexp @^https://[^ |]+( [|] [^|]+)?( [|] [^|]+)?$@

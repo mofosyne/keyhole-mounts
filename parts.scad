@@ -2,12 +2,18 @@
 
 // How deep a post goes into the object, from the object's outside surface to the tip of the head.
 // build.py has the same sum, for the drawings
-function post_depth(hole_d, slot_w, wall_t, neck_gap, head_gap, wall_gap) =
-    wall_t + wall_gap + ((hole_d - 2 * head_gap) - (slot_w - 2 * neck_gap)) / 2 + 1;
+function post_depth(hole_d, slot_w, wall_t, neck_gap, head_gap, wall_gap, max_depth) =
+    wall_t + wall_gap + head_flare(hole_d, slot_w, wall_t, neck_gap, head_gap, wall_gap, max_depth) + 1;
+
+// How far the head sticks out past the neck on each side. As wide as the opening allows, but the head's 45 degree
+// underside makes a wide head a deep one, so it is narrower if max_depth needs it. Leaves 0.3 mm to spare
+function head_flare(hole_d, slot_w, wall_t, neck_gap, head_gap, wall_gap, max_depth) =
+    min(((hole_d - 2 * head_gap) - (slot_w - 2 * neck_gap)) / 2,
+        max_depth == 0 ? 99 : max_depth - 0.3 - wall_t - wall_gap - 1);
 
 // Stops if a post would hit something inside the object, such as a display. max_depth = 0 means not known
 module check_depth(depth, max_depth) {
-    assert(max_depth == 0 || depth + 0.5 <= max_depth,
+    assert(max_depth == 0 || depth + 0.29 <= max_depth,
         str("Post goes in ", depth, " mm, too deep for max_depth. Use screws with thin heads instead"));
     echo(str("Post goes in ", depth, " mm from the outside surface",
         max_depth == 0 ? ": check nothing is in the way" : str(", out of ", max_depth, " mm")));
@@ -20,24 +26,25 @@ function neck_length(hole_d, slot_w, neck_max, neck_gap, head_gap) =
 // A post that hooks into a keyhole. The slot runs along y.
 //   hole_d, slot_w  the keyhole's round opening and slot
 //   wall_t          thickness of the wall the keyhole is cut in
-//   standoff        holds the object this far off the plate
+//   max_depth       outside surface to the first thing the post could hit, 0 if not known
+//   standoff        holds the object this much further off the plate, such as to clear its feet
 //   neck_max        longest neck to use
 //   neck_gap        gap each side of the neck, in the slot
 //   head_gap        gap each side of the head, in the opening
 //   wall_gap        slack behind the head
 //   foot            flare where the post meets the plate, so it does not snap there
-module post(hole_d, slot_w, wall_t, standoff, neck_max, neck_gap, head_gap, wall_gap, foot) {
+module post(hole_d, slot_w, wall_t, max_depth, standoff, neck_max, neck_gap, head_gap, wall_gap, foot) {
     neck_w = slot_w - 2 * neck_gap;
-    head_d = hole_d - 2 * head_gap;
+    flare  = head_flare(hole_d, slot_w, wall_t, neck_gap, head_gap, wall_gap, max_depth);
+    head_d = neck_w + 2 * flare;
     neck_l = neck_length(hole_d, slot_w, neck_max, neck_gap, head_gap);
-    flare  = (head_d - neck_w) / 2;
     reach  = foot + wall_t + wall_gap;
 
     assert(neck_w >= 2, "Neck under 2 mm: too weak to print. Check slot_w");
-    assert(head_d - neck_w >= 1.5, "Head barely wider than the slot. Check hole_d and slot_w");
+    assert(head_d - neck_w >= 1.5, "Head barely wider than the slot. Check hole_d, slot_w and max_depth");
 
     // shoulder: too wide for the keyhole, so the object rests on it
-    if (standoff > 0) cylinder(d = hole_d + 3, h = standoff);
+    if (standoff > 0) cylinder(d = hole_d + 3, h = standoff + foot);
     translate([0, 0, standoff]) {
         // neck: long along the slot, so it resists snapping between layers
         stretch(neck_l - neck_w) cylinder(d = neck_w, h = reach + flare + 0.5);

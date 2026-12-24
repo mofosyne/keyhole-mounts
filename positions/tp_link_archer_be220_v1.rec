@@ -1,0 +1,9 @@
+product: tp_link_archer_be220_v1
+date: 2026-12-25
+method: drawing
+source: https://www.tp-link.com/us/document/110411/ | TP-Link installation guide | Wall mounting diagram, under Position Your Router
+across: 50
+down: 20.8
+measured: In a 0.825x view of the drawing, 174 px for 113 mm, so 1.540 px/mm. Body x 706 to 1026, y 142 to 332. Opening middle y 182, slot top y 166
+check: The foot and wall together measure 5.7 mm, as marked. No published body size found for this version
+limits: The wall alone and the foot alone are scaled from the side view, good to about 0.2 mm

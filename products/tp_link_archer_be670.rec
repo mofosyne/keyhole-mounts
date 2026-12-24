@@ -4,6 +4,15 @@ product: Archer BE670
 kind: product
 spacing: 160
 screw: M3.5
-wall_t: 6
+hole_d: 10.4
+slot_w: 5.47
+slot_len: 10.9
+wall_t: 2.8
+max_depth: 5.8
+standoff: 3
+body_w: 264.7
+body_h: 144.5
+slot_top: 21.8
 basis: manual
 size_source: https://www.tp-link.com/us/document/112332/ | TP-Link installation guide
+notes: A plate 3 mm behind the wall stops the screw heads, so there is little room. Keyhole sizes are from TP-Link's drawing. The body and slot positions are scaled from it, good to about 1 mm

@@ -3,8 +3,8 @@ date: 2026-12-25
 method: drawing
 source: https://oss.ecowitt.net/uploads/20260320/GW3000Manual.pdf | GW3000 manual | Figure 7, Mounting Hole
 page: 12 as printed, 17 of the PDF
-left_right: centred
-up_down: middle
+across: 50
+down: 52
 measured: In a 4x enlargement the 40 mm spacing is 496 px (x 362 to 858), so 12.4 px/mm. Body x 73 to 1147, y 312 to 1051. Slots y 593 to 800, so the top end is 22.7 mm from the top edge and their middle is 1.2 mm below the middle of the body. Opening 83 px = 6.7 mm
 check: Body comes out 86.6 x 59.6 mm. Figure 3 of the manual says 87 x 60 mm
 limits: Good to about 0.5 mm. The slots open both ways, so it can hang either way up

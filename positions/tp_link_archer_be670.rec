@@ -1,0 +1,8 @@
+product: tp_link_archer_be670
+date: 2026-12-25
+method: drawing
+source: https://www.tp-link.com/us/document/112332/ | TP-Link installation guide | Wall mounting diagram, under Position Your Router
+across: 50
+down: 22.6
+measured: In a 0.825x view of the drawing, 191 px for 160 mm, so 1.194 px/mm. Body x 678 to 994, y 159 to 331. Opening middle y 198, slot top y 185
+check: The 3 mm foot and 2.8 mm wall measure right in the side view. No published body size found
