@@ -1,0 +1,9 @@
+id: zyxel_gs1900_8hp
+maker: Zyxel
+product: GS1900-8HP
+kind: product
+spacing: 176
+screw: M3.5
+basis: manual
+size_source: https://www.manualslib.com/manual/636217/Zyxel-Communications-Gs1900-Series.html?page=21 | GS1900 user's guide on ManualsLib
+notes: Manual says screw heads 6 to 8 mm wide

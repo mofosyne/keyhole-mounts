@@ -4,6 +4,7 @@
   build.py rec     print every record as one recfile, for recsel or recfix
   build.py site    make everything in site/  (needs openscad)
 """
+from concurrent.futures import ThreadPoolExecutor
 import html, math, os, re, shutil, subprocess, sys, zipfile
 from pathlib import Path
 from urllib.parse import urlparse
@@ -343,7 +344,9 @@ def site(products):
     shutil.rmtree(SITE, ignore_errors=True)
     for p in products:
         folder(p).mkdir(parents=True)
-        make_all(p)
+    with ThreadPoolExecutor(os.cpu_count()) as pool:   # OpenSCAD is the slow part, so run a few at once
+        list(pool.map(make_all, products))
+    for p in products:
         thumbnail(folder(p) / f"{p['id']}-mount.scad")
         (folder(p) / "index.html").write_text(product_page(p), encoding="utf-8")
         (folder(p) / f"{p['id']}-paper.html").write_text(paper_guide(p), encoding="utf-8")

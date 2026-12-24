@@ -1,0 +1,10 @@
+id: ecowitt_gw3000
+maker: Ecowitt
+product: GW3000
+kind: product
+spacing: 40
+screw: M3
+slot_w: 3.3
+basis: manual
+size_source: https://oss.ecowitt.net/uploads/20260320/GW3000Manual.pdf | GW3000 manual | Drawing on page 12
+notes: Weather station gateway. Slot width is from the drawing

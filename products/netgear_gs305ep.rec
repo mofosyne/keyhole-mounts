@@ -1,0 +1,9 @@
+id: netgear_gs305ep
+maker: NETGEAR
+product: GS305EP and GS305EPP
+kind: product
+spacing: 75
+screw: M3
+basis: manual
+size_source: https://www.downloads.netgear.com/files/GDC/GS305EP/GS305EP_GS305EPP_IG_EN.pdf | GS305EP and GS305EPP installation guide
+notes: Screw size is a guess: the manual says 6.5 mm diameter which we read as the head

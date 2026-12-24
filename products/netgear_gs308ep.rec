@@ -1,0 +1,9 @@
+id: netgear_gs308ep
+maker: NETGEAR
+product: GS308EP and GS308EPP
+kind: product
+spacing: 75
+screw: M3
+basis: manual
+size_source: https://manualsnet.com/netgear/gs308ep | GS308EP installation guide | Copy hosted by a manuals site
+notes: Screw size is a guess: the manual says 6.5 mm diameter which we read as the head

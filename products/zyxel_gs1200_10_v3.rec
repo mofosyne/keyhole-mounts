@@ -1,0 +1,8 @@
+id: zyxel_gs1200_10_v3
+maker: Zyxel
+product: GS1200-10 (V3)
+kind: product
+spacing: 94
+screw: M3
+basis: manual
+size_source: https://download.zyxel.com/GS1200-5v3/user_guide/GS1200-5v3-UG.pdf | GS1200v3 user's guide
