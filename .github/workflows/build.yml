@@ -31,20 +31,3 @@ jobs:
     steps:
       - id: deploy
         uses: actions/deploy-pages@v4
-
-  # Pull requests only add .rec files, so the presets are updated after merging
-  sync:
-    if: github.ref == 'refs/heads/main'
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-      - run: python3 build.py sync
-      - run: |
-          git diff --quiet && exit 0
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -am "Update presets from products/"
-          git push

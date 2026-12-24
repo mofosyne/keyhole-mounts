@@ -1,22 +1,26 @@
 #!/usr/bin/env python3
-"""products/ and confirmations/ -> presets in keyhole_mount.scad -> STLs and web page
+"""products/ + *.scad -> a .scad and STL for each product, and the website
 
   build.py rec     print every record as one recfile, for recsel or recfix
-  build.py sync    update the presets in keyhole_mount.scad
-  build.py site    sync, then render everything into site/  (needs openscad)
+  build.py site    make everything in site/  (needs openscad)
 """
 import html, math, os, re, shutil, subprocess, sys
 from pathlib import Path
 from urllib.parse import urlparse
 
 ROOT = Path(__file__).parent
-SCAD = ROOT / "keyhole_mount.scad"
 SITE = ROOT / "site"
 REPO = "https://github.com/mofosyne/keyhole-mounts"
 THREE = "https://cdn.jsdelivr.net/npm/three@0.188.0"
 OPENSCAD = os.environ.get("OPENSCAD", "openscad")
 LISTS = ("link", "size_source")   # fields that can repeat
-COLUMNS = ("id", "posts", "spacing", "ring_d", "screw", "hole_d", "slot_w", "slot_len", "wall_t", "standoff")   # preset table
+SCREWS = {   # typical round opening and slot width: about 1 mm over a pan head, 0.5 mm over the thread
+    "M3": (6.5, 3.5),
+    "M3.5": (8, 4),
+    "M4": (9, 4.5),
+    "M5": (10.5, 5.5),
+}
+MODELS = ("row_mount", "ring_mount", "fit_test", "drill_guide")
 SIZES = ("posts", "spacing", "ring_d", "hole_d", "slot_w", "slot_len", "wall_t", "standoff")
 
 
@@ -67,6 +71,8 @@ def load():
             sys.exit(f"{path}: a row has 2 posts, a ring has 2 or more")
         if not 20 <= (p["spacing"] or p["ring_d"]) <= (250 if p["spacing"] else 130):
             sys.exit(f"{path}: spacing must be 20 to 250 mm, ring_d 20 to 130 mm")
+        if "screw" in p:
+            p["hole_d"], p["slot_w"] = (p[k] or typical for k, typical in zip(("hole_d", "slot_w"), SCREWS[p["screw"]]))
         p["reports"] = []
         products[p["id"]] = p
     for path in files("confirmations")[1:]:
@@ -81,23 +87,33 @@ def all_records():
     return "\n\n".join(p.read_text(encoding="utf-8").strip() for p in files("products") + files("confirmations")) + "\n"
 
 
-def sync(products):
-    def scad(value):
-        return "undef" if value is None else f"{value:g}" if isinstance(value, (int, float)) else f'"{value}"'
-
-    menu = ", ".join(f"{p['id']}:{p['product']}" for p in products)
-    table = "".join("    [" + ", ".join(scad(p.get(k)) for k in COLUMNS) + "],\n"
-                    for p in products)
-    text = SCAD.read_text(encoding="utf-8")
-    text = re.sub(r'(?m)^(product = "\w+"; // ).*$', lambda m: f"{m[1]}[{menu}]", text)
-    text = re.sub(r"(?s)(// BEGIN PRODUCTS\n).*(// END PRODUCTS)",
-                  lambda m: f"{m[1]}products = [\n{table}];\n{m[2]}", text)
-    SCAD.write_text(text, encoding="utf-8")
+def standalone(model):
+    """A model with parts.scad copied in, so that it works as a single download"""
+    text = (ROOT / f"{model}.scad").read_text(encoding="utf-8").replace("use <parts.scad>\n\n", "")
+    return text + "\n" + (ROOT / "parts.scad").read_text(encoding="utf-8")
 
 
-def render(out, make, product):
-    subprocess.run([OPENSCAD, "-o", str(out), "-D", f'make="{make}"', "-D", 'size_from="product"',
-                    "-D", f'product="{product}"', str(SCAD)], check=True)
+def make(folder, model, p, **sizes):
+    """The model with this product's sizes filled in, and its STL"""
+    text = f"// Sizes for: {p['product']}\n" + standalone(model)
+    for name, value in sizes.items():
+        line = f"{name} = {value:g};" if value is not None else r"\g<0> // NOT KNOWN for this product: measure yours"
+        text, found = re.subn(rf"(?m)^{name} = [\d.]+;", line, text, count=1)
+        if not found:
+            sys.exit(f"{model}.scad has no setting called {name}")
+    scad = SITE / folder / f"{p['id']}.scad"
+    scad.write_text(text, encoding="utf-8")
+    subprocess.run([OPENSCAD, "-o", str(scad.with_suffix(".stl")), str(scad)], check=True)
+
+
+def make_all(p):
+    keyhole = {k: p[k] for k in ("hole_d", "slot_w", "wall_t")} | {"standoff": p["standoff"] or 0}
+    if p["ring_d"]:
+        make("mount", "ring_mount", p, posts=p["posts"], ring_d=p["ring_d"], **keyhole)
+    else:
+        make("mount", "row_mount", p, posts=p["posts"], spacing=p["spacing"], **keyhole)
+    make("test", "fit_test", p, **keyhole)
+    make("guide", "drill_guide", p, posts=p["posts"], ring_d=p["ring_d"] or p["spacing"])
 
 
 def arrangement(p):
@@ -140,12 +156,9 @@ def tested(p):
     return any(c["made"] == "mount" and c["result"] == "fits" for c in p["reports"])
 
 
-def missing(p):
-    return [name for k, name in (("slot_len", "slot length"), ("wall_t", "wall thickness")) if p[k] is None]
-
-
-def has_mount_stl(p):
-    return not missing(p) and (p["basis"] == "measured" or tested(p))
+def ready(p):
+    """Whether the mount is good enough to offer as an STL"""
+    return p["wall_t"] is not None and (p["basis"] == "measured" or tested(p))
 
 
 def status(p):
@@ -188,8 +201,12 @@ def index(products):
 <td><a href="p/{p["id"]}.html">3D preview and downloads</a></td></tr>
 """
     return page("keyhole-mounts", f"""<h1>keyhole-mounts</h1>
-<p>Wall mounts for anything with keyhole slots. Hang it on adhesive strips, or use a drill guide for screws.
-<a href="keyhole_mount.scad">Download the OpenSCAD file</a> to fit anything not listed here.</p>
+<p>Wall mounts for anything with keyhole slots. Hang it on adhesive strips, or use a drill guide for screws.</p>
+<p><b>Not listed?</b> Open one of these in OpenSCAD and type in your sizes:</p>
+<ul><li><a href="row_mount.scad" download>Row mount</a>: one or two keyholes side by side. Hang and drop.</li>
+<li><a href="ring_mount.scad" download>Ring mount</a>: keyholes in a circle. Push on and twist.</li>
+<li><a href="fit_test.scad" download>Fit test</a>: one post, to try before a full mount.</li>
+<li><a href="drill_guide.scad" download>Drill guide</a>: marks where screws go.</li></ul>
 <p><b>Measure your own unit first.</b> Most sizes come from manuals, and makers change the spacing between
 hardware versions of the same model. Nothing here is load tested, and power boards should not hang on adhesive strips.</p>
 <p><a href="contribute.html">Add a product or report a fit</a> · <a href="{REPO}">GitHub repo</a> · <a href="keyhole-mounts.rec">All data (recfile)</a></p>
@@ -206,7 +223,6 @@ q.oninput = () => document.querySelectorAll("tbody tr").forEach(
 def product_page(p):
     e = html.escape
     css, label = status(p)
-    gaps = missing(p)
 
     def size(k):
         return "Not known, measure yours" if p[k] is None else f"{p[k]:g} mm"
@@ -214,9 +230,9 @@ def product_page(p):
     facts = [("Keyholes", arrangement(p)), ("How it goes on", "Push on and twist" if p["ring_d"] else "Hang and let it drop")]
     if "screw" in p:
         facts.append(("Suits a screw about", p["screw"]))
-    if p["hole_d"] and p["slot_w"]:
-        facts += [("Round opening", size("hole_d")), ("Slot width", size("slot_w"))]
-    facts += [("Slot length", size("slot_len")), ("Wall thickness", size("wall_t"))]
+    facts += [("Round opening", size("hole_d")), ("Slot width", size("slot_w")), ("Wall thickness", size("wall_t"))]
+    if p["slot_len"]:
+        facts.append(("Slot length", size("slot_len")))
     if p["standoff"]:
         facts.append(("Held off the plate by", size("standoff")))
     if p["link"]:
@@ -225,11 +241,12 @@ def product_page(p):
         facts.append(("Sizes from", anchors(p["size_source"], describe=True)))
     table = "".join(f"<tr><th>{k}</th><td>{v}</td></tr>\n" for k, v in facts)
 
-    if has_mount_stl(p):
-        mount = f'<a href="../mount/{p["id"]}.stl" download>Strip mount STL</a>'
+    if ready(p):
+        mount = f'<a href="../mount/{p["id"]}.stl" download>Strip mount STL</a> or <a href="../mount/{p["id"]}.scad" download>.scad</a>'
     else:
-        why = f"The {' and '.join(gaps)} in this preview is a stand-in, not this product's." if gaps else "Nobody has checked these sizes on a real one."
-        mount = f'<a href="../keyhole_mount.scad" download>OpenSCAD file for the strip mount</a><small>No ready-made STL yet. {why}</small>'
+        why = ("The wall thickness is not known, so the preview uses a stand-in." if p["wall_t"] is None
+               else "Nobody has checked these sizes on a real one.")
+        mount = f'<a href="../mount/{p["id"]}.scad" download>Strip mount .scad</a><small>Sizes filled in. No ready-made STL yet. {why}</small>'
 
     reports = "".join(
         f"<li><b>{e(c['made'].replace('_', ' '))}: {e(c['result'].replace('_', ' '))}</b>, {e(c['date'])}"
@@ -241,11 +258,12 @@ def product_page(p):
 <p><span class="tag {css}">{label}</span></p>
 <p>{e(p.get("notes", ""))}</p>
 <div class="view"><div id="view" data-src="../mount/{p["id"]}.stl"></div>
-<p><button data-src="../mount/{p["id"]}.stl">Strip mount</button> <button data-src="../guide/{p["id"]}.stl">Drill guide</button>
+<p><button data-src="../mount/{p["id"]}.stl">Strip mount</button> <button data-src="../test/{p["id"]}.stl">Fit test</button> <button data-src="../guide/{p["id"]}.stl">Drill guide</button>
 <small>Drag to turn, scroll or pinch to zoom.</small></p></div>
 <h2>Download</h2>
 <ul><li>{mount}</li>
-<li><a href="../guide/{p["id"]}.stl" download>Drill guide STL</a></li>
+<li><a href="../test/{p["id"]}.stl" download>Fit test STL</a> or <a href="../test/{p["id"]}.scad" download>.scad</a><small>One post. Print this before the mount.</small></li>
+<li><a href="../guide/{p["id"]}.stl" download>Drill guide STL</a> or <a href="../guide/{p["id"]}.scad" download>.scad</a></li>
 <li><a href="../paper/{p["id"]}.html">Paper drilling template</a> (A4, print at 100%)</li></ul>
 <h2>Sizes</h2>
 <table class="facts">{table}</table>
@@ -259,11 +277,10 @@ def product_page(p):
 
 def site(products):
     shutil.rmtree(SITE, ignore_errors=True)
-    for d in ("mount", "guide", "paper", "p"):
+    for d in ("mount", "test", "guide", "paper", "p"):
         (SITE / d).mkdir(parents=True)
     for p in products:
-        render(SITE / "guide" / f"{p['id']}.stl", "drill_guide", p["id"])
-        render(SITE / "mount" / f"{p['id']}.stl", "mount", p["id"])
+        make_all(p)
         (SITE / "p" / f"{p['id']}.html").write_text(product_page(p), encoding="utf-8")
         (SITE / "paper" / f"{p['id']}.html").write_text(paper_guide(p), encoding="utf-8")
     options = "".join(f'<option value="{p["id"]}">{html.escape(p["product"])}</option>' for p in products)
@@ -273,18 +290,16 @@ def site(products):
     (SITE / "keyhole-mounts.rec").write_text(all_records(), encoding="utf-8")
     shutil.copy(ROOT / "web" / "style.css", SITE)
     shutil.copy(ROOT / "web" / "viewer.js", SITE)
-    shutil.copy(SCAD, SITE)
+    for model in MODELS:
+        (SITE / f"{model}.scad").write_text(standalone(model), encoding="utf-8")
 
 
 def main():
     command = sys.argv[1] if len(sys.argv) == 2 else ""
     if command == "rec":
         print(all_records(), end="")
-    elif command in ("sync", "site"):
-        products = load()
-        sync(products)
-        if command == "site":
-            site(products)
+    elif command == "site":
+        site(load())
     else:
         sys.exit(__doc__)
 

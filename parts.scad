@@ -1,0 +1,65 @@
+// Shared parts. Everything here depends only on what is passed in.
+
+// How far the heads stick into the object, past its wall
+function head_reach(hole_d, slot_w, neck_gap, head_gap, wall_gap) =
+    wall_gap + ((hole_d - 2 * head_gap) - (slot_w - 2 * neck_gap)) / 2 + 1;
+
+// A post that hooks into a keyhole. The slot runs along y.
+//   hole_d, slot_w  the keyhole's round opening and slot
+//   wall_t          thickness of the wall the keyhole is cut in
+//   standoff        holds the object this far off the plate
+//   neck_max        longest neck to use
+//   neck_gap        gap each side of the neck, in the slot
+//   head_gap        gap each side of the head, in the opening
+//   wall_gap        slack behind the head
+//   foot            flare where the post meets the plate, so it does not snap there
+module post(hole_d, slot_w, wall_t, standoff, neck_max, neck_gap, head_gap, wall_gap, foot) {
+    neck_w = slot_w - 2 * neck_gap;
+    head_d = hole_d - 2 * head_gap;
+    neck_l = min(neck_max, 2 * sqrt(pow(head_d / 2, 2) - pow(neck_w / 2, 2)));   // must pass the opening
+    flare  = (head_d - neck_w) / 2;
+    reach  = foot + wall_t + wall_gap;
+
+    assert(neck_w >= 2, "Neck under 2 mm: too weak to print. Check slot_w");
+    assert(head_d - neck_w >= 1.5, "Head barely wider than the slot. Check hole_d and slot_w");
+
+    // shoulder: too wide for the keyhole, so the object rests on it
+    if (standoff > 0) cylinder(d = hole_d + 3, h = standoff);
+    translate([0, 0, standoff]) {
+        // neck: long along the slot, so it resists snapping between layers
+        stretch(neck_l - neck_w) cylinder(d = neck_w, h = reach + flare + 0.5);
+        stretch(neck_l - neck_w) cylinder(d1 = neck_w + 2 * foot, d2 = neck_w, h = foot);
+        // head: 45 degree underside so it prints without supports, chamfered on top
+        translate([0, 0, reach]) rotate_extrude()
+            polygon([[0, 0], [neck_w / 2, 0], [head_d / 2, flare], [head_d / 2, flare + 0.6],
+                     [head_d / 2 - 0.4, flare + 1], [0, flare + 1]]);
+    }
+}
+
+// Stretches a round shape along y
+module stretch(length) {
+    hull() for (s = [-1, 1]) translate([0, s * length / 2]) children();
+}
+
+// Rectangle with rounded corners, centred
+module rrect(w, h, r) {
+    offset(r) square([w - 2 * r, h - 2 * r], center = true);
+}
+
+// Adhesive strip seen from above: y = 0 is the edge of the plate, the pull tab is below it
+module strip(strip_w, strip_l, tab_out, grow = 0) {
+    translate([-strip_w / 2 - grow, -tab_out - grow])
+        square([strip_w + 2 * grow, strip_l + 2 * grow]);
+}
+
+// Small marks to cut into the plate at the strip's top corners and the edge of the plate
+module strip_marks(strip_w, strip_l, tab_out) {
+    translate([0, 0, -0.01]) linear_extrude(0.41) intersection() {
+        difference() {
+            strip(strip_w, strip_l, tab_out, grow = 1.1);
+            strip(strip_w, strip_l, tab_out, grow = 0.3);
+        }
+        for (x = [-strip_w / 2, strip_w / 2], y = [0, strip_l - tab_out])
+            translate([x, y]) square(8, center = true);
+    }
+}

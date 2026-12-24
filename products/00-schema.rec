@@ -15,8 +15,9 @@
 # standoff: room the object needs behind it, such as for cables. Blank if none
 # basis:    manual   = from the maker's manual, nobody has checked a real one
 #           measured = from the real thing or its CAD file
-# screw:    the screw the keyhole suits, used when hole_d or slot_w is missing
+# screw:    the screw the keyhole suits, stands in for hole_d or slot_w when missing
 # slot_len: centre of the round opening to the far end of the slot
+#           Good to know, but it does not change the mount
 # wall_t:   thickness of the wall the keyhole is cut in
 #
 # In manual records only the spacing is the maker's own figure. screw and wall_t

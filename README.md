@@ -2,11 +2,16 @@
 
 Parametric OpenSCAD wall mounts for anything with keyhole slots: routers, network switches, clocks, e-paper frames.
 
-Getting two screws in exactly the right place is annoying, and renters often can't drill at all. This is one OpenSCAD file that makes something to fit.
+Getting two screws in exactly the right place is annoying, and renters often can't drill at all. These files make something to fit.
 
-- **Adhesive strip mount:** a small plate with posts that hook into the keyholes. No drilling. Sized for Command medium picture hanging strips by default.
-- **Twist-on mount:** the same posts in a ring, for round things that push on and turn, such as some cameras.
-- **Drill guide:** holes at the right spacing, for hanging on ordinary screws. There is a paper version too.
+| File | What you get |
+|---|---|
+| [`row_mount.scad`](row_mount.scad) | Strip mount for one or two keyholes side by side, such as routers, frames and clocks. Hang it and let it drop |
+| [`ring_mount.scad`](ring_mount.scad) | Strip mount for keyholes in a circle, such as some cameras. Push it on and twist |
+| [`fit_test.scad`](fit_test.scad) | One post on a small pad, to try before printing a mount |
+| [`drill_guide.scad`](drill_guide.scad) | Holes at the right spacing, for hanging on ordinary screws instead |
+
+The strip mounts stick to the wall with adhesive strips, sized for Command medium picture hanging strips by default. No drilling.
 
 **Status: new. Nothing here has been test printed or load tested yet.** Most sizes come from manuals. Makers change the spacing between hardware versions of the same model, so measure your own unit first. Do not hang power boards or anything heavy on adhesive strips.
 
@@ -14,18 +19,28 @@ Getting two screws in exactly the right place is annoying, and renters often can
 
 ## Use it
 
-Open `keyhole_mount.scad` in OpenSCAD and use the Customizer.
+**If your product is on [the website](https://mofosyne.github.io/keyhole-mounts/):** download its files from there. The sizes are already filled in, and there is a paper drilling template too.
 
-1. Choose what to `make`: the mount, a fit test, or a drill guide.
-2. Choose where the sizes come from with `size_from`:
-   - `custom`: you measure everything
-   - `screw`: typical keyhole sizes for an M3 to M5 screw. There is no standard, so treat these as a starting point
-   - `product`: a preset from [`products/`](products)
-3. For a mount, print `fit_test` first. It checks one post, not the spacing, so also try the full mount on the object before sticking it to a wall.
+**If it is not:** download the `.scad` you need from the website, open it in OpenSCAD and type in your sizes. Each file takes sizes and makes one thing. If you clone this repo instead, keep `parts.scad` beside the others.
 
-The mount prints flat on its back without supports. In a row, both slots must sit side by side and point up when hung.
+| Size | How to measure |
+|---|---|
+| `spacing` or `ring_d` | Distance between the two keyhole centres, or the diameter of the circle through them |
+| `hole_d` | Diameter of the round opening |
+| `slot_w` | Width of the narrow slot |
+| `wall_t` | Thickness of the wall the keyhole is cut in |
+| `standoff` | Room behind the object for cables. Keep it small, since distance from the wall adds to the pull on the strips |
 
-If cables have to pass behind the object, set `extra_standoff`. It adds a shoulder to each post that holds the object off the plate. Keep it small, since distance from the wall adds to the pull on the strips.
+Only know the screw it was made for? There is no keyhole standard, but these are typical:
+
+| Screw | `hole_d` | `slot_w` |
+|---|---|---|
+| M3 | 6.5 | 3.5 |
+| M3.5 or No. 6 | 8 | 4 |
+| M4 or No. 8 | 9 | 4.5 |
+| M5 | 10.5 | 5.5 |
+
+Print the fit test first. It checks the post, not the spacing, so also try the full mount on the object before sticking it to a wall. The mounts print flat on their backs without supports. For a row, both slots must sit side by side and point up when hung.
 
 ## Contribute
 
@@ -68,9 +83,11 @@ A product counts as tested once someone reports that a mount fits without change
 
 ## How it builds
 
-`products/` and `confirmations/` → `build.py` → presets in `keyhole_mount.scad` → STLs, paper templates and web pages.
+`products/` + `*.scad` → `build.py` → a `.scad` and STL for each product → the website.
 
-GitHub Actions checks and builds every push and pull request. On `main` it also publishes to GitHub Pages and commits the updated presets, so pull requests only need to add `.rec` files. Mount STLs are only offered as downloads for products that have been measured or tested. The rest are previews.
+The `.scad` files know nothing about products. `build.py` fills in the sizes and copies in `parts.scad`, so every download works on its own. Nothing generated is kept in this repo.
+
+GitHub Actions checks and builds every push and pull request, and publishes `main` to GitHub Pages. Mount STLs are only offered for products that have been measured or tested. The rest get a preview and a filled-in `.scad`.
 
 To build it yourself, install OpenSCAD and recutils, then run `python3 build.py site`.
 
