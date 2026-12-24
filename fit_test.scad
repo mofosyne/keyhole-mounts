@@ -2,6 +2,7 @@
 // https://github.com/mofosyne/keyhole-mounts
 //
 // It checks the post, not the distance between posts.
+// Print with the same settings as the mount: 0.2 mm layers, 4 walls, no supports.
 
 use <parts.scad>
 

@@ -40,7 +40,7 @@ Only know the screw it was made for? There is no keyhole standard, but these are
 | M4 or No. 8 | 9 | 4.5 |
 | M5 | 10.5 | 5.5 |
 
-Print the fit test first. It checks the post, not the spacing, so also try the full mount on the object before sticking it to a wall. The mounts print flat on their backs without supports. For a row, both slots must sit side by side and point up when hung.
+Print the fit test first. It checks the post, not the spacing, so also try the full mount on the object before sticking it to a wall. The mounts print flat on their backs with 0.2 mm layers, 4 walls and no supports. The 3MF files on the website have the walls set for PrusaSlicer. See [How to](https://mofosyne.github.io/keyhole-mounts/howto.html) for parts and steps. For a row, both slots must sit side by side and point up when hung.
 
 ## Contribute
 

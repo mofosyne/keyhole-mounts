@@ -4,7 +4,7 @@
   build.py rec     print every record as one recfile, for recsel or recfix
   build.py site    make everything in site/  (needs openscad)
 """
-import html, math, os, re, shutil, subprocess, sys
+import html, math, os, re, shutil, subprocess, sys, zipfile
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -20,6 +20,8 @@ SCREWS = {   # typical round opening and slot width: about 1 mm over a pan head,
     "M4": (9, 4.5),
     "M5": (10.5, 5.5),
 }
+INCH = {"M3": "No. 4", "M3.5": "No. 6", "M4": "No. 8", "M5": "No. 10"}   # nearest wood screw
+WALLS = 4   # enough to make the posts solid
 MODELS = ("row_mount", "ring_mount", "fit_test", "drill_guide")
 SIZES = ("posts", "spacing", "ring_d", "hole_d", "slot_w", "slot_len", "wall_t", "standoff")
 
@@ -110,7 +112,24 @@ def make(what, model, p, **sizes):
             sys.exit(f"{model}.scad has no setting called {name}")
     scad = folder(p) / f"{p['id']}-{what}.scad"
     scad.write_text(text, encoding="utf-8")
-    subprocess.run([OPENSCAD, "-o", str(scad.with_suffix(".stl")), str(scad)], check=True)
+    outputs = [scad.with_suffix(".stl")] + ([scad.with_suffix(".3mf")] if what != "guide" else [])
+    subprocess.run([OPENSCAD, *(arg for path in outputs for arg in ("-o", str(path))), str(scad)], check=True)
+    for path in outputs[1:]:
+        set_walls(path)
+
+
+def set_walls(path):
+    """Tell PrusaSlicer how many walls this part needs. Leaves the rest of the user's profile alone"""
+    with zipfile.ZipFile(path, "a", zipfile.ZIP_DEFLATED) as archive:
+        triangles = archive.read("3D/3dmodel.model").count(b"<triangle ")
+        archive.writestr("Metadata/Slic3r_PE_model.config", f"""<?xml version="1.0" encoding="UTF-8"?>
+<config>
+ <object id="1" instances_count="1">
+  <metadata type="object" key="perimeters" value="{WALLS}"/>
+  <volume firstid="0" lastid="{triangles - 1}"/>
+ </object>
+</config>
+""")
 
 
 def thumbnail(scad):
@@ -194,7 +213,7 @@ def anchors(links, describe=False):
     return ("<br>" if describe else ", ").join(out)
 
 
-MENU = (("./", "Browse"), ("custom.html", "Make your own"), ("contribute.html", "Contribute"))
+MENU = (("./", "Browse"), ("custom.html", "Make your own"), ("howto.html", "How to"), ("contribute.html", "Contribute"))
 
 
 def page(title, body, here, up=""):
@@ -239,6 +258,12 @@ search.oninput = maker.oninput = () => document.querySelectorAll("tbody tr").for
 """, here="./")
 
 
+def downloads(p, what):
+    name = f"{p['id']}-{what}"
+    return (f'<a href="{name}.3mf" download>3MF for PrusaSlicer</a> ({WALLS} walls already set), '
+            f'<a href="{name}.stl" download>STL</a> (any slicer) or <a href="{name}.scad" download>.scad</a> (to change it)')
+
+
 def product_page(p):
     e = html.escape
     css, label = status(p)
@@ -261,12 +286,16 @@ def product_page(p):
     table = "".join(f"<tr><th>{k}</th><td>{v}</td></tr>\n" for k, v in facts)
 
     if ready(p):
-        mount = f'<a href="{p["id"]}-mount.stl" download>Strip mount STL</a> or <a href="{p["id"]}-mount.scad" download>.scad</a>'
+        mount = f'Strip mount: {downloads(p, "mount")}'
     else:
         why = ("The wall thickness is not known, so the preview uses a stand-in." if p["wall_t"] is None
                else "Nobody has checked these sizes on a real one.")
-        mount = f'<a href="{p["id"]}-mount.scad" download>Strip mount .scad</a><small>Sizes filled in. No ready-made STL yet. {why}</small>'
+        mount = f'Strip mount: <a href="{p["id"]}-mount.scad" download>.scad</a><small>Sizes filled in. No ready-made file yet. {why}</small>'
 
+    pairs = 1 if p["ring_d"] else p["posts"]
+    strips = f"{pairs} pair{'s' if pairs > 1 else ''}"
+    screw = f", about {p['screw']} or {INCH[p['screw']]}" if "screw" in p else ""
+    behind = f" Leave about {p['wall_t'] + 0.5:g} mm behind the head." if p["wall_t"] else ""
     reports = "".join(
         f"<li><b>{e(c['made'].replace('_', ' '))}: {e(c['result'].replace('_', ' '))}</b>, {e(c['date'])}"
         + "".join(f"<small>{e(k.replace('_', ' '))}: {e(c[k])}</small>"
@@ -280,9 +309,16 @@ def product_page(p):
 <small>Drag to turn, scroll or pinch to zoom.</small></p></div>
 <h2>Download</h2>
 <ul><li>{mount}</li>
-<li><a href="{p["id"]}-test.stl" download>Fit test STL</a> or <a href="{p["id"]}-test.scad" download>.scad</a><small>One post. Print this before the mount.</small></li>
-<li><a href="{p["id"]}-guide.stl" download>Drill guide STL</a> or <a href="{p["id"]}-guide.scad" download>.scad</a></li>
+<li>Fit test: {downloads(p, "test")}<small>One post. Print this before the mount.</small></li>
+<li>Drill guide: <a href="{p["id"]}-guide.stl" download>STL</a> or <a href="{p["id"]}-guide.scad" download>.scad</a></li>
 <li><a href="{p["id"]}-paper.html">Paper drilling template</a> (A4, print at 100%)</li></ul>
+<p>Print with 0.2 mm layers, <b>{WALLS} walls</b> and no supports. The 3MF sets the walls for you in PrusaSlicer. With the STL or another slicer, set them yourself.</p>
+<h2>What you need</h2>
+<p>Either strips <b>or</b> screws:</p>
+<ul><li><b>Strips:</b> the mount, and {strips} of Command medium picture hanging strips (19 x 70 mm).</li>
+<li><b>Screws:</b> the drill guide or paper template, and {p["posts"]} pan head screws{screw}, with wall plugs to suit your wall.
+<small>To fit this keyhole, the head must be under {p["hole_d"]:g} mm wide and the thread under {p["slot_w"]:g} mm.{behind}</small></li></ul>
+<p><a href="../../howto.html">How to print and hang it</a></p>
 <h2>Sizes</h2>
 <table class="facts">{table}</table>
 <h2>Reports</h2>
@@ -303,7 +339,7 @@ def site(products):
         (folder(p) / f"{p['id']}-paper.html").write_text(paper_guide(p), encoding="utf-8")
     options = "".join(f'<option value="{p["id"]}">{html.escape(p["name"])}</option>' for p in products)
     screws = "".join(f"<tr><td>{name}</td><td>{hole:g}</td><td>{slot:g}</td></tr>\n" for name, (hole, slot) in SCREWS.items())
-    for name, title in (("custom", "Make your own"), ("contribute", "Contribute")):
+    for name, title in (("custom", "Make your own"), ("howto", "How to"), ("contribute", "Contribute")):
         body = (ROOT / "web" / f"{name}.html").read_text(encoding="utf-8")
         for mark, value in (("@REPO@", REPO), ("@OPTIONS@", options), ("@SCREWS@", screws)):
             body = body.replace(mark, value)

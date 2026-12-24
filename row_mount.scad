@@ -1,7 +1,7 @@
 // Row mount: for things with one or two keyholes side by side. Hang it and let it drop.
 // https://github.com/mofosyne/keyhole-mounts
 //
-// Prints flat on its back, no supports. Not load tested: try the fit before
+// Print flat on its back: 0.2 mm layers, 4 walls, no supports. Not load tested: try the fit before
 // sticking it to a wall. Do not hang power boards or anything heavy on strips.
 
 use <parts.scad>
