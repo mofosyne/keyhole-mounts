@@ -208,7 +208,7 @@ def drawings(p):
             left, right, bottom = cx - width / 2 * k, cx + width / 2 * k, top + p["body_h"] * k
             where += (f'<rect x="{left:.1f}" y="{top}" width="{right - left:.1f}" height="{bottom - top:.1f}" rx="{(p["body_r"] or 0) * k:.1f}"/>'
                       + across(left, right, bottom + 32, f"{width:g}") + down(top, bottom, right + 14, f"{p['body_h']:g}")
-                      + down(top, top + p["slot_top"] * k, cx, f"{p['slot_top']:g} to the slot"))
+                      + down(top, top + p["slot_top"] * k, cx, f"{p['slot_top']:g}"))
             height = bottom + 45
 
     k = min(80 / hole, 150 / (hole / 2 + length))
