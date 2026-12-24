@@ -11,6 +11,8 @@ sign in, choose <b>Propose new file</b>, then <b>Create pull request</b>. GitHub
 <label>Hardware version <input name="hw_version" placeholder="From the label, such as V9.0"></label>
 <label>What did you make? <select name="made"><option value="mount">Strip mount</option><option value="drill_guide">Drill guide</option><option value="paper">Paper template</option></select></label>
 <label>Did it fit? <select name="result" required><option value="">Choose one</option><option value="fits">Yes</option><option value="fits_with_changes">Yes, after changing settings</option><option value="does_not_fit">No</option></select></label>
+<label>Did the post touch anything inside? <select name="touched"><option value="">Not sure</option><option value="no">No</option><option value="yes">Yes</option></select>
+<small>Pressing on a circuit board or a display, rattling, or not sitting flat all count. This is the one thing we cannot work out from a manual.</small></label>
 <label>Settings <input name="settings" placeholder="neck_gap=0.5"></label>
 <label>Printer <input name="printer"></label>
 <label>Material <input name="material"></label>
@@ -68,7 +70,7 @@ const makers = {
   confirmation: f => ({
     name: `confirmations/${f.product}-${today}-${Math.random().toString(36).slice(2, 6)}.rec`,
     text: toRec([["product", f.product], ["hw_version", f.hw_version], ["date", today], ["by", f.by], ["made", f.made],
-      ["result", f.result], ["settings", f.settings], ["printer", f.printer], ["material", f.material], ["notes", f.notes]]),
+      ["result", f.result], ["touched", f.touched], ["settings", f.settings], ["printer", f.printer], ["material", f.material], ["notes", f.notes]]),
   }),
   // slot_len runs from the middle of the opening, which nobody can measure, so work it out
   product: f => ({

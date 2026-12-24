@@ -159,7 +159,7 @@ def has_outline(p):
 
 
 def make_all(p):
-    keyhole = {k: p[k] for k in ("hole_d", "slot_w", "wall_t")} | {"max_depth": p["max_depth"] or 0, "standoff": p["standoff"] or 0}
+    keyhole = {k: p[k] for k in ("hole_d", "slot_w", "wall_t")} | {"max_depth": p["max_depth"] or 0, "max_head_t": p["head_t"] or 0, "min_head_w": narrowest(p), "standoff": p["standoff"] or 0}
     if p["ring_d"]:
         make("mount", "ring_mount", p, posts=p["posts"], ring_d=p["ring_d"], **keyhole)
     else:
@@ -195,15 +195,23 @@ def keyhole(x, y, hole, slot, length):
             f'V{y - neck:.1f}A{r:.1f} {r:.1f} 0 1 1 {x - s:.1f} {y - neck:.1f}Z"/>')
 
 
-def head_flare(p):
-    """How far our post's head sticks out past its neck. Same sum as parts.scad"""
-    widest = ((p["hole_d"] - 1) - (p["slot_w"] - 0.8)) / 2
-    return min(widest, p["max_depth"] - 0.3 - p["wall_t"] - 1.5) if p["max_depth"] and p["wall_t"] else widest
+def narrowest(p):
+    """The narrowest screw head the maker allows. A single size is the screw it supplies, not a limit"""
+    return p["head_min"] if p["head_min"] and p["head_min"] < p["head_max"] else 0
+
+
+def head_shape(p):
+    """How far our post's head sticks out past its neck, and its rim. Same sum as parts.scad, with its default gaps"""
+    neck = p["slot_w"] - 0.8
+    full = (p["hole_d"] - 1 - neck) / 2
+    room = p["max_depth"] - 0.8 - (p["wall_t"] or STAND_IN_WALL) if p["max_depth"] else p["head_t"] or 99
+    least = 0 if p["max_depth"] else (narrowest(p) - neck) / 2
+    return (full, 1) if full + 1 <= room else (min(full, max(room - 0.6, least)), 0.6)
 
 
 def post_depth(p):
-    """How deep a post goes in from the outside surface. Same sum as parts.scad, with its default gaps"""
-    return (p["wall_t"] or STAND_IN_WALL) + 0.5 + head_flare(p) + 1
+    """How deep a post goes in from the outside surface"""
+    return (p["wall_t"] or STAND_IN_WALL) + 0.5 + sum(head_shape(p))
 
 
 def maker_screw(p):
@@ -220,10 +228,10 @@ def side_view(p):
     """Cut through one keyhole from the side of the post: the wall, the post, and the first thing it could hit"""
     wall, depth, limit = p["wall_t"] or STAND_IN_WALL, post_depth(p), p["max_depth"]
     k = 170 / max(depth + 3, limit or 0)
-    slot, neck, head = p["slot_w"] / 2 * k, (p["slot_w"] / 2 - 0.4) * k, (p["slot_w"] / 2 - 0.4 + head_flare(p)) * k
+    slot, neck, head = p["slot_w"] / 2 * k, (p["slot_w"] / 2 - 0.4) * k, (p["slot_w"] / 2 - 0.4 + head_shape(p)[0]) * k
     half = max(head, 40) + 12
     x, y = 45, half + 35                         # x is the outside surface, y the middle of the post
-    tip, shoulder, w = x + depth * k, x + (depth - 1) * k, wall * k
+    tip, shoulder, w = x + depth * k, x + (depth - head_shape(p)[1]) * k, wall * k
     under = shoulder - (head - neck)
     far = y + half
     out = "".join(f'<rect class="hole" x="{x}" y="{top:.1f}" width="{w:.1f}" height="{h:.1f}"/>'
@@ -285,7 +293,7 @@ def drawings(p):
     x, y = 95, 45 + length * k
     # the post, with the default gaps: the head goes in at the opening, then the neck slides to the end of the slot
     neck = (slot / 2 - 0.4) * k
-    head = neck + head_flare(p) * k
+    head = neck + head_shape(p)[0] * k
     neck_l = min(6 * k, 2 * math.sqrt(((hole / 2 - 0.5) * k) ** 2 - neck * neck))
     end = y - length * k
     close = (keyhole(x, y, hole * k, slot * k, length * k)
@@ -491,7 +499,7 @@ def product_page(p):
     if "screw" in p:
         facts.append(("Suits a screw about", f"{p['screw']}<small>Our reading</small>"))
     facts.append(("Screw the maker asks for", maker_screw(p) or "Not recorded"))
-    facts.append(("Our printed post's head", f"{p['slot_w'] - 0.8 + 2 * head_flare(p):.1f} mm wide, {head_flare(p) + 1:.1f} mm thick"))
+    facts.append(("Our printed post's head", f"{p['slot_w'] - 0.8 + 2 * head_shape(p)[0]:.1f} mm wide, {sum(head_shape(p)):.1f} mm thick"))
     if has_outline(p):
         corners = f", {p['body_r']:g} mm corners" if p["body_r"] else ""
         facts += [("Object, width x height", f"{p['body_w']:g} x {p['body_h']:g} mm{corners}"), ("Top edge to the slots", size("slot_top"))]
@@ -528,6 +536,11 @@ def product_page(p):
             known = f"The maker's own screw reaches about {p['clear']:g} mm in, so that much is clear. "
         main += (f"\n<p><b>Check the depth first.</b> {known}Our printed post goes about {post_depth(p):.1f} mm in from the outside. Make sure there is no display, "
                  "battery or circuit board that close behind the keyhole.</p>")
+        thick = sum(head_shape(p))
+        if p["head_t"] and thick > p["head_t"] + 0.1:   # less than half a layer over does not matter
+            main += (f"\n<p class=\"warn\"><b>Our post's head is a little thicker than the maker recommends:</b> {thick:.1f} mm, where the manual says "
+                     f"{p['head_t']:g} mm. It may still fit, as that is a recommendation and not the space inside, but nobody has checked. "
+                     f"Push the fit test in gently and stop if it touches anything. Then <a href=\"../../contribute.html?product={p['id']}\">tell us what happened</a>.</p>")
     outline = outline_view = ""
     if has_outline(p):
         below = MOUNT_DROP - (p["body_h"] - p["slot_top"])
@@ -544,8 +557,8 @@ def product_page(p):
     behind = f" Leave about {p['wall_t'] + 0.5:g} mm behind the head." if p["wall_t"] else ""
     reports = "".join(
         f"<li><b>{e(c['made'].replace('_', ' '))}: {e(c['result'].replace('_', ' '))}</b>, {e(c['date'])}"
-        + "".join(f"<small>{e(k.replace('_', ' '))}: {e(c[k])}</small>"
-                  for k in ("by", "hw_version", "settings", "printer", "material", "notes") if k in c) + "</li>\n"
+        + "".join(f"<small>{'post touched something inside' if k == 'touched' else e(k.replace('_', ' '))}: {e(c[k])}</small>"
+                  for k in ("by", "hw_version", "touched", "settings", "printer", "material", "notes") if k in c) + "</li>\n"
         for c in p["reports"])
     return page(f"{p['name']} - keyhole-mounts", f"""<h1>{e(p["name"])}</h1>
 <p><span class="tag {css}">{label}</span></p>

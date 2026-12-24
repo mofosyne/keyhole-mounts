@@ -1,15 +1,20 @@
 // Shared parts. Everything here depends only on what is passed in.
 
-// How deep a post goes into the object, from the object's outside surface to the tip of the head.
-// build.py has the same sum, for the drawings
-function post_depth(hole_d, slot_w, wall_t, neck_gap, head_gap, wall_gap, max_depth) =
-    wall_t + wall_gap + head_flare(hole_d, slot_w, wall_t, neck_gap, head_gap, wall_gap, max_depth) + 1;
+// Size of the head: [how far it sticks out past the neck on each side, thickness of its flat rim].
+// The underside slopes at 45 degrees so it prints without supports, so a wider head is also a thicker one.
+// If the full size head is too thick, the rim gets thin first, then the head gets narrower.
+//   max_depth   what is in the way inside. Always obeyed, with 0.3 mm to spare
+//   max_head_t  thickest head the maker allows. Obeyed as far as min_head_w lets it
+//   build.py has the same sum, for the drawings
+function head_shape(hole_d, slot_w, wall_t, neck_gap, head_gap, wall_gap, max_depth, max_head_t, min_head_w) =
+    let (neck_w = slot_w - 2 * neck_gap,
+         full   = (hole_d - 2 * head_gap - neck_w) / 2,
+         room   = max_depth > 0 ? max_depth - 0.3 - wall_t - wall_gap : max_head_t > 0 ? max_head_t : 99,
+         least  = max_depth > 0 ? 0 : (min_head_w - neck_w) / 2)
+    full + 1 <= room ? [full, 1] : [min(full, max(room - 0.6, least)), 0.6];
 
-// How far the head sticks out past the neck on each side. As wide as the opening allows, but the head's 45 degree
-// underside makes a wide head a deep one, so it is narrower if max_depth needs it. Leaves 0.3 mm to spare
-function head_flare(hole_d, slot_w, wall_t, neck_gap, head_gap, wall_gap, max_depth) =
-    min(((hole_d - 2 * head_gap) - (slot_w - 2 * neck_gap)) / 2,
-        max_depth == 0 ? 99 : max_depth - 0.3 - wall_t - wall_gap - 1);
+// How deep a post goes into the object, from the object's outside surface to the tip of the head
+function post_depth(wall_t, wall_gap, head) = wall_t + wall_gap + head[0] + head[1];
 
 // Stops if a post would hit something inside the object, such as a display. max_depth = 0 means not known
 module check_depth(depth, max_depth) {
@@ -26,16 +31,18 @@ function neck_length(hole_d, slot_w, neck_max, neck_gap, head_gap) =
 // A post that hooks into a keyhole. The slot runs along y.
 //   hole_d, slot_w  the keyhole's round opening and slot
 //   wall_t          thickness of the wall the keyhole is cut in
-//   max_depth       outside surface to the first thing the post could hit, 0 if not known
+//   head            its size, from head_shape()
 //   standoff        holds the object this much further off the plate, such as to clear its feet
 //   neck_max        longest neck to use
 //   neck_gap        gap each side of the neck, in the slot
 //   head_gap        gap each side of the head, in the opening
 //   wall_gap        slack behind the head
 //   foot            flare where the post meets the plate, so it does not snap there
-module post(hole_d, slot_w, wall_t, max_depth, standoff, neck_max, neck_gap, head_gap, wall_gap, foot) {
+module post(hole_d, slot_w, wall_t, head, standoff, neck_max, neck_gap, head_gap, wall_gap, foot) {
     neck_w = slot_w - 2 * neck_gap;
-    flare  = head_flare(hole_d, slot_w, wall_t, neck_gap, head_gap, wall_gap, max_depth);
+    flare  = head[0];
+    rim    = head[1];
+    edge   = 0.4 * rim;   // chamfer on top
     head_d = neck_w + 2 * flare;
     neck_l = neck_length(hole_d, slot_w, neck_max, neck_gap, head_gap);
     reach  = foot + wall_t + wall_gap;
@@ -48,11 +55,11 @@ module post(hole_d, slot_w, wall_t, max_depth, standoff, neck_max, neck_gap, hea
     translate([0, 0, standoff]) {
         // neck: long along the slot, so it resists snapping between layers
         stretch(neck_l - neck_w) cylinder(d = neck_w, h = reach + flare + 0.5);
-        stretch(neck_l - neck_w) cylinder(d1 = neck_w + 2 * foot, d2 = neck_w, h = foot);
+        if (standoff == 0) stretch(neck_l - neck_w) cylinder(d1 = neck_w + 2 * foot, d2 = neck_w, h = foot);
         // head: 45 degree underside so it prints without supports, chamfered on top
         translate([0, 0, reach]) rotate_extrude()
-            polygon([[0, 0], [neck_w / 2, 0], [head_d / 2, flare], [head_d / 2, flare + 0.6],
-                     [head_d / 2 - 0.4, flare + 1], [0, flare + 1]]);
+            polygon([[0, 0], [neck_w / 2, 0], [head_d / 2, flare], [head_d / 2, flare + rim - edge],
+                     [head_d / 2 - edge, flare + rim], [0, flare + rim]]);
     }
 }
 

@@ -40,3 +40,4 @@ footer { margin-top: 3rem; padding-top: .8rem; border-top: 1px solid var(--line)
 .drawings .guess { opacity: .45; stroke-dasharray: 8 6 }
 .drawings .clear { stroke: #e08a1e; stroke-width: 3; stroke-dasharray: 8 4 }
 .drawings .centre { stroke: #d9534f; stroke-width: .8; stroke-dasharray: 10 3 2 3 }
+.warn { border-left: 4px solid #e08a1e; background: var(--soft); padding: .7rem 1rem }

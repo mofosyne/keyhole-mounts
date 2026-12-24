@@ -18,6 +18,9 @@ slot_w = 4;
 wall_t = 4;
 // Outside surface to the first thing a post could hit inside, such as a display. 0 if you do not know
 max_depth = 0;
+// Thickest screw head the maker allows, and the narrowest. 0 if you do not know
+max_head_t = 0;
+min_head_w = 0;
 // Extra room behind the object, for cables or its rubber feet. More room means more pull on the strips
 standoff = 0;
 
@@ -58,7 +61,8 @@ assert(pad_h >= 25, "Plate too short: check strip_l and tab_out");
 echo(str("Did it fit? Tell us: https://mofosyne.github.io/keyhole-mounts/contribute.html?made=mount&spacing=", spacing,
     "&hole_d=", hole_d, "&slot_w=", slot_w, "&wall_t=", wall_t, "&standoff=", standoff,
     "&neck_gap=", neck_gap, "&head_gap=", head_gap, "&wall_gap=", wall_gap, "&foot=", foot));
-check_depth(post_depth(hole_d, slot_w, wall_t, neck_gap, head_gap, wall_gap, max_depth), max_depth);
+head = head_shape(hole_d, slot_w, wall_t, neck_gap, head_gap, wall_gap, max_depth, max_head_t, min_head_w);
+check_depth(post_depth(wall_t, wall_gap, head), max_depth);
 
 module outline() {
     // the offset pair rounds the inside corners where rail meets pad
@@ -80,4 +84,4 @@ translate([0, 0, plate_t - 0.01]) {
     translate([0, post_y, 0]) rotate(90) spine(spine_w, (posts - 1) * spacing + 12, foot + 0.01);
 }
 for (x = post_x) translate([x, post_y, plate_t - 0.01])
-    post(hole_d, slot_w, wall_t, max_depth, standoff, neck_max, neck_gap, head_gap, wall_gap, foot);
+    post(hole_d, slot_w, wall_t, head, standoff, neck_max, neck_gap, head_gap, wall_gap, foot);

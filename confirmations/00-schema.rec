@@ -1,12 +1,14 @@
 # One file per report, including the ones that did not fit.
 #
+# touched: did the post touch anything inside the object, such as a display or circuit board?
 # settings: anything changed from the defaults, such as neck_gap=0.5
 
 %rec: Confirmation
 %doc: Reports from people who printed one
 %mandatory: product date made result
-%allowed: product hw_version date by made result settings printer material notes
+%allowed: product hw_version date by made result touched settings printer material notes
 %type: product rec Product
 %type: date date
 %type: made enum mount drill_guide paper
+%type: touched enum no yes
 %type: result enum fits fits_with_changes does_not_fit
