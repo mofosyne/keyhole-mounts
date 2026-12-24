@@ -166,7 +166,7 @@ def arrangement(p):
 def across(x1, x2, y, label):
     """A dimension line for a drawing, with its label above"""
     return (f'<path d="M{x1:.1f} {y:.1f}H{x2:.1f}M{x1:.1f} {y - 5:.1f}v10M{x2:.1f} {y - 5:.1f}v10"/>'
-            f'<text x="{(x1 + x2) / 2:.1f}" y="{y - 7:.1f}" text-anchor="middle">{label}</text>')
+            f'<text x="{(x1 + x2) / 2:.1f}" y="{y - 9:.1f}" text-anchor="middle">{label}</text>')
 
 
 def down(y1, y2, x, label):
@@ -217,47 +217,60 @@ def drawings(p):
     label = {k: ("about " if k in p["guessed"] else "") + f"{p[k]:g}" for k in ("hole_d", "slot_w")}
 
     if p["ring_d"]:
-        r, cx, cy = 100, 180, 150
-        k = r / (p["ring_d"] / 2)
+        cx, cy = 160, 125
+        body = p["body_w"] is not None
+        k = 115 / ((p["body_w"] or 1.35 * p["ring_d"]) / 2)
+        r = p["ring_d"] / 2 * k
         spots = [(cx - r * math.sin(t), cy - r * math.cos(t)) for t in (2 * math.pi * i / p["posts"] for i in range(p["posts"]))]
-        where = (f'<circle class="faint" cx="{cx}" cy="{cy}" r="{r}"/>' + "".join(f'<circle class="hole" cx="{x:.1f}" cy="{y:.1f}" r="{hole / 2 * k:.1f}"/>' for x, y in spots)
-                 + across(cx - r, cx + r, cy + r + 35, f"{p['ring_d']:g} across the ring"))
-        height = 300
+        where = (f'<circle class="{"" if body else "guess"}" cx="{cx}" cy="{cy}" r="115"/><circle class="faint" cx="{cx}" cy="{cy}" r="{r:.1f}"/>' + "".join(f'<circle class="hole" cx="{x:.1f}" cy="{y:.1f}" r="{hole / 2 * k:.1f}"/>' for x, y in spots)
+                 + across(cx - r, cx + r, cy + 5, f"ring {p['ring_d']:g}")
+                 + (across(cx - 115, cx + 115, cy + 147, f"{p['body_w']:g}") if body else ""))
+        height = 285 if body else 250
     else:
         body = has_outline(p)
-        width = p["body_w"] if body else p["spacing"] + 3 * hole
-        k = min(270 / width, 190 / p["body_h"] if body else 9)
-        cx, top = 160, 50
-        half = p["spacing"] / 2 * k
-        y = top + ((p["slot_top"] if body else hole) + length) * k
-        where = "".join(keyhole(x, y, hole * k, slot * k, length * k) for x in (cx - half, cx + half))
-        where += f'<path class="faint" d="M{cx - half:.1f} 30V{y:.1f}M{cx + half:.1f} 30V{y:.1f}"/>' + across(cx - half, cx + half, 25, f"{p['spacing']:g}")
-        height = y + hole * k + 15
+        width, tall, above = ((p["body_w"], p["body_h"], p["slot_top"]) if body else
+                              (1.35 * p["spacing"] + 2 * hole, max(0.6 * p["spacing"], 5 * hole), 1.5 * hole))
+        k = min(270 / width, 190 / tall)
+        cx, top, half = 160, 50, p["spacing"] / 2 * k
+        y = top + (above + length) * k
+        left, right, bottom = cx - width / 2 * k, cx + width / 2 * k, top + tall * k
+        where = (f'<rect class="{"" if body else "guess"}" x="{left:.1f}" y="{top}" width="{right - left:.1f}" height="{bottom - top:.1f}" rx="{(p["body_r"] or 0 if body else hole) * k:.1f}"/>'
+                 + "".join(keyhole(x, y, hole * k, slot * k, length * k) for x in (cx - half, cx + half))
+                 + f'<path class="faint" d="M{cx - half:.1f} 30V{y:.1f}M{cx + half:.1f} 30V{y:.1f}"/>' + across(cx - half, cx + half, 25, f"{p['spacing']:g}"))
+        height = bottom + 12
         if body:
-            left, right, bottom = cx - width / 2 * k, cx + width / 2 * k, top + p["body_h"] * k
-            where += (f'<rect x="{left:.1f}" y="{top}" width="{right - left:.1f}" height="{bottom - top:.1f}" rx="{(p["body_r"] or 0) * k:.1f}"/>'
-                      + across(left, right, bottom + 32, f"{width:g}") + down(top, bottom, right + 14, f"{p['body_h']:g}")
-                      + down(top, top + p["slot_top"] * k, cx, f"{p['slot_top']:g}"))
+            where += (across(left, right, bottom + 32, f"{width:g}") + down(top, bottom, right + 14, f"{tall:g}")
+                      + down(top, top + above * k, cx, f"{above:g}"))
             height = bottom + 45
 
     k = min(80 / hole, 150 / (hole / 2 + length))
     x, y = 75, 45 + length * k
-    close = keyhole(x, y, hole * k, slot * k, length * k) + across(x - slot / 2 * k, x + slot / 2 * k, 32, label["slot_w"])
-    close += across(x - hole / 2 * k, x + hole / 2 * k, y + hole / 2 * k + 32, label["hole_d"])
+    # the post, with the default gaps: the head goes in at the opening, then the neck slides to the end of the slot
+    head, neck = (hole / 2 - 0.5) * k, (slot / 2 - 0.4) * k
+    neck_l = min(6 * k, 2 * math.sqrt(head * head - neck * neck))
+    end = y - length * k
+    close = (keyhole(x, y, hole * k, slot * k, length * k)
+             + f'<circle class="faint" cx="{x}" cy="{y:.1f}" r="{head:.1f}"/><circle class="faint" cx="{x}" cy="{end + neck_l / 2:.1f}" r="{head:.1f}"/>'
+             + f'<rect class="post" x="{x - neck:.1f}" y="{end:.1f}" width="{2 * neck:.1f}" height="{neck_l:.1f}" rx="{neck:.1f}"/>'
+             + across(x - slot / 2 * k, x + slot / 2 * k, 32, f"slot {label['slot_w']}")
+             + across(x - hole / 2 * k, x + hole / 2 * k, y + hole / 2 * k + 32, f"opening {label['hole_d']}"))
     if p["slot_len"]:
-        close += down(y - length * k, y, x + hole / 2 * k + 14, f"{length:g}")
-        close += down(y - length * k, y + hole / 2 * k, x + hole / 2 * k + 58, f"{length + hole / 2:g}")
+        close += down(end, y, x + hole / 2 * k + 14, f"{length:g}")
+        close += down(end, y + hole / 2 * k, x + hole / 2 * k + 54, f"{length + hole / 2:g} long")
     tall = y + hole / 2 * k + 45
-    notes = ["Sizes in mm, seen from the back as it hangs."]
+    notes = ["Sizes in mm, seen from the back as it hangs. Close up, the post goes in at the lower dashed circle and drops to the upper one."
+             if p["spacing"] else "Sizes in mm, seen from the back. Close up, the post goes in at the lower dashed circle and slides to the upper one."]
+    if not body:
+        notes.append("The dashed outline of the object is a guess: we do not have its size.")
     if p["max_depth"]:
-        notes.append("The dashed line is the first thing the post could hit inside.")
+        notes.append("The red line is the first thing the post could hit inside.")
     if p["guessed"]:
         notes.append("“About” sizes are typical for the screw, not measured.")
     if not p["slot_len"]:
         notes.append("Slot length is not known, so it is only a sketch.")
     return f"""<div class="drawings">
 <figure><svg viewBox="0 0 350 {height:.0f}" role="img" aria-label="Where the keyholes are">{where}</svg><figcaption>Where the keyholes are</figcaption></figure>
-<figure><svg class="close" viewBox="0 0 215 {tall:.0f}" role="img" aria-label="One keyhole close up">{close}</svg><figcaption>One keyhole, close up</figcaption></figure>
+<figure><svg class="close" viewBox="0 0 250 {tall:.0f}" role="img" aria-label="One keyhole close up">{close}</svg><figcaption>One keyhole, close up</figcaption></figure>
 <figure>{side_view(p)}<figcaption>A post in it, from the side</figcaption></figure>
 </div>
 <p><small>{" ".join(notes)}</small></p>"""
@@ -393,6 +406,8 @@ def product_page(p):
     if has_outline(p):
         corners = f", {p['body_r']:g} mm corners" if p["body_r"] else ""
         facts += [("Object, width x height", f"{p['body_w']:g} x {p['body_h']:g} mm{corners}"), ("Top edge to the slots", size("slot_top"))]
+    if p["ring_d"] and p["body_w"]:
+        facts.append(("Object", f"{p['body_w']:g} mm across"))
     facts += [("Round opening", size("hole_d")), ("Slot width", size("slot_w")), ("Wall thickness at the keyhole", size("wall_t")),
               ("Post goes in", f"{post_depth(p):.1f} mm from the outside" + ("" if p["wall_t"] else f", if the wall is {STAND_IN_WALL} mm")),
               ("Room inside", f"{p['max_depth']:g} mm from the outside" if p["max_depth"] else "Not known, check yours")]

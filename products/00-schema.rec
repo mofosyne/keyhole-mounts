@@ -32,6 +32,7 @@
 # body_w, body_h: width and height of the object, as it hangs
 # slot_top: top edge of the object down to the top end of the slots
 # body_r:   radius of its corners
+# For a ring, body_w alone is the diameter of the object
 #
 # In manual records only the spacing is the maker's own figure. screw and wall_t
 # are our reading of the screw sizes and gaps the manual gives.
