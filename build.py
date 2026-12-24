@@ -231,7 +231,7 @@ def drawings(p):
         r = p["ring_d"] / 2 * k
         spots = [(cx - r * math.sin(t), cy - r * math.cos(t)) for t in (2 * math.pi * i / p["posts"] for i in range(p["posts"]))]
         where = (f'<circle class="{"" if body else "guess"}" cx="{cx}" cy="{cy}" r="115"/><circle class="faint" cx="{cx}" cy="{cy}" r="{r:.1f}"/>' + "".join(f'<circle class="hole" cx="{x:.1f}" cy="{y:.1f}" r="{hole / 2 * k:.1f}"/>' for x, y in spots)
-                 + across(cx - r, cx + r, cy + 5, f"ring {p['ring_d']:g}")
+                 + across(cx - r, cx + r, cy + 5, f"{p['ring_d']:g}, through centres")
                  + (across(cx - 115, cx + 115, cy + 147, f"{p['body_w']:g}") if body else ""))
         height = 285 if body else 250
     else:
@@ -244,11 +244,15 @@ def drawings(p):
         left, right, bottom = cx - width / 2 * k, cx + width / 2 * k, top + tall * k
         where = (f'<rect class="{"" if body else "guess"}" x="{left:.1f}" y="{top}" width="{right - left:.1f}" height="{bottom - top:.1f}" rx="{(p["body_r"] or 0 if body else hole) * k:.1f}"/>'
                  + "".join(keyhole(x, y, hole * k, slot * k, length * k) for x in (cx - half, cx + half))
-                 + f'<path class="faint" d="M{cx - half:.1f} 30V{y:.1f}M{cx + half:.1f} 30V{y:.1f}"/>' + across(cx - half, cx + half, 25, f"{p['spacing']:g}"))
+                 + f'<path class="centre" d="M{cx - half:.1f} 30V{y + hole * k:.1f}M{cx + half:.1f} 30V{y + hole * k:.1f}M{cx - half - hole * k:.1f} {y:.1f}h{2 * hole * k:.1f}M{cx + half - hole * k:.1f} {y:.1f}h{2 * hole * k:.1f}"/>'
+                 + across(cx - half, cx + half, 25, f"{p['spacing']:g} between centres"))
         height = bottom + 12
         if body:
+            side = f"{(width - p['spacing']) / 2:g}"
             where += (across(left, right, bottom + 32, f"{width:g}") + down(top, bottom, right + 14, f"{tall:g}")
-                      + down(top, top + above * k, cx, f"{above:g}"))
+                      + across(left, cx - half, 25, side) + across(cx + half, right, 25, side)
+                      + f'<path class="faint" d="M{left:.1f} 30V{top}M{right:.1f} 30V{top}M{cx - half:.1f} {top + above * k:.1f}h45"/>'
+                      + down(top, top + above * k, cx - half + 38, f"{above:g}, edge to slot"))
             height = bottom + 45
 
     k = min(80 / hole, 150 / (hole / 2 + length))
@@ -262,16 +266,21 @@ def drawings(p):
              + f'<rect class="post" x="{x - neck:.1f}" y="{end:.1f}" width="{2 * neck:.1f}" height="{neck_l:.1f}" rx="{neck:.1f}"/>'
              + across(x - slot / 2 * k, x + slot / 2 * k, 32, f"slot {label['slot_w']}")
              + across(x - hole / 2 * k, x + hole / 2 * k, y + hole / 2 * k + 32, f"opening {label['hole_d']}"))
+    edge = x + hole / 2 * k
+    close += f'<path class="centre" d="M{x - hole / 2 * k - 8:.1f} {y:.1f}H{edge + 8:.1f}M{x} {y - 12:.1f}V{y + hole / 2 * k + 8:.1f}"/>'
     if p["slot_len"]:
+        close += (f'<path class="faint" d="M{x + slot / 2 * k:.1f} {end:.1f}H{edge + 54:.1f}M{edge + 8:.1f} {y:.1f}h6'
+                  f'M{x} {y + hole / 2 * k:.1f}H{edge + 54:.1f}"/>')
         close += down(end, y, x + hole / 2 * k + 14, f"{length:g}")
         close += down(end, y + hole / 2 * k, x + hole / 2 * k + 54, f"{length + hole / 2:g}")
     tall = y + hole / 2 * k + 45
     notes = ["Sizes in mm, seen from the back as it hangs. Close up, our printed post goes in at the dashed circle and ends up at the teal part."
              if p["spacing"] else "Sizes in mm, seen from the back. Close up, our printed post goes in at the dashed circle and slides to the teal part."]
+    notes.insert(1, "Thin red lines mark the middle of each round opening.")
     if not body:
         notes.append("The dashed outline is a guess. We do not know the size of the object, or where on it the keyholes sit.")
     if p["max_depth"]:
-        notes.append("The red line is the first thing inside that our post could hit, so the post must be shorter than that.")
+        notes.append("The thick red line is the first thing inside that our post could hit, so the post must be shorter than that.")
     if p["guessed"]:
         notes.append("“About” sizes are worked out from the screw, not measured.")
     elif p["clear"]:
