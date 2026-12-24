@@ -71,10 +71,11 @@ difference() {
     for (x = post_x) translate([x, 0]) strip_marks(strip_w, strip_l, tab_out);
 }
 post_y = pad_h - 7;
-// spine: along the rail and down each pad, so the object rests evenly
+// spine: along the rail and down each pad, so the object rests evenly.
+// Both run 6 mm past the post, so each post sits on a cross
 translate([0, 0, plate_t - 0.01]) {
     for (x = post_x) translate([x, pad_h / 2, 0]) spine(spine_w, pad_h - 2, foot + 0.01);
-    if (posts == 2) translate([0, post_y, 0]) rotate(90) spine(spine_w, spacing, foot + 0.01);
+    translate([0, post_y, 0]) rotate(90) spine(spine_w, (posts - 1) * spacing + 12, foot + 0.01);
 }
 for (x = post_x) translate([x, post_y, plate_t - 0.01])
     post(hole_d, slot_w, wall_t, standoff, neck_max, neck_gap, head_gap, wall_gap, foot);
