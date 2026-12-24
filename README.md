@@ -51,7 +51,7 @@ Print the fit test first. It checks the post, not the spacing, so also try the f
 
 You can also [open an issue](https://github.com/mofosyne/keyhole-mounts/issues/new?template=measurement.yml), or add the file by hand.
 
-See [PHILOSOPHY.md](PHILOSOPHY.md) for what belongs here and what does not.
+See [PHILOSOPHY.md](PHILOSOPHY.md) for what belongs here and what does not, and [Alternatives](https://mofosyne.github.io/keyhole-mounts/alternatives.html) for similar projects.
 
 ## The data
 

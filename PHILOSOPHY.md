@@ -16,7 +16,7 @@ Help people hang things that have keyhole slots, without guessing where the hole
 
 - Holders, cradles, shelves and brackets that do not use a keyhole
 - Copies of the things being hung. We link to them instead
-- Backs that other projects already do well, such as Skadis, honeycomb and pegboard. We link to those too
+- Backs that other projects already do well, such as Skadis, honeycomb and pegboard. We link to those too, on the [Alternatives page](https://mofosyne.github.io/keyhole-mounts/alternatives.html)
 - Anything where falling could hurt someone: heavy items, anything over a bed or cot, safety gear, and power boards on adhesive strips
 - A shop, accounts, ads or tracking
 
