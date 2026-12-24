@@ -264,7 +264,7 @@ def drawings(p):
             where = where[where.index("/>") + 2:]
             height = y + hole * k + 15
         if body:
-            side = f"{(width - p['spacing']) / 2:g}"
+            side = f"{round((width - p['spacing']) / 2, 1):g}"
             where += (across(left, right, bottom + 32, f"{width:g}") + down(top, bottom, right + 14, f"{tall:g}")
                       + across(left, cx - half, 25, side) + across(cx + half, right, 25, side)
                       + f'<path class="faint" d="M{left:.1f} 30V{top}M{right:.1f} 30V{top}M{cx - half:.1f} {top + above * k:.1f}h45"/>'
@@ -288,14 +288,14 @@ def drawings(p):
     if p["slot_len"]:
         # opening + slot = the whole keyhole, all of which can be measured from the outside
         lip = y - hole / 2 * k
-        close += (f'<path class="faint" d="M{x + slot / 2 * k:.1f} {end:.1f}H{edge + 100:.1f}M{x} {lip:.1f}H{edge + 14:.1f}'
-                  f'M{x} {y + hole / 2 * k:.1f}H{edge + 100:.1f}"/>')
+        close += (f'<path class="faint" d="M{x + slot / 2 * k:.1f} {end:.1f}H{edge + 110:.1f}M{x} {lip:.1f}H{edge + 14:.1f}'
+                  f'M{x} {y + hole / 2 * k:.1f}H{edge + 110:.1f}"/>')
         back = x - hole / 2 * k - 16
         close += (f'<path class="faint" d="M{x - slot / 2 * k:.1f} {end:.1f}H{back:.1f}"/>'
                   f'<path d="M{back:.1f} {end:.1f}V{y:.1f}M{back - 5:.1f} {end:.1f}h10M{back - 5:.1f} {y:.1f}h10"/>'
                   f'<text x="{back - 9:.1f}" y="{(end + y) / 2 + 5:.1f}" text-anchor="end">{length:g}</text>')
         close += down(end, lip, edge + 14, f"slot {round(length - hole / 2, 1):g} long")
-        close += down(end, y + hole / 2 * k, edge + 100, f"{round(length + hole / 2, 1):g} total")
+        close += down(end, y + hole / 2 * k, edge + 110, f"{round(length + hole / 2, 1):g} total")
     tall = y + hole / 2 * k + 45
     notes = ["Sizes in mm, seen from the back as it hangs. Close up, our printed post goes in at the dashed circle and ends up at the teal part."
              if p["spacing"] else "Sizes in mm, seen from the back. Close up, our printed post goes in at the dashed circle and slides to the teal part."]
@@ -314,7 +314,7 @@ def drawings(p):
         notes.append("Slot length is not known, so it is only a sketch.")
     return f"""<div class="drawings">
 <figure><svg viewBox="0 0 350 {height:.0f}" role="img" aria-label="Where the keyholes are">{where}</svg><figcaption>Where the keyholes are</figcaption></figure>
-<figure><svg class="close" viewBox="0 0 290 {tall:.0f}" role="img" aria-label="One keyhole close up">{close}</svg><figcaption>One keyhole, close up</figcaption></figure>
+<figure><svg class="close" viewBox="0 0 295 {tall:.0f}" role="img" aria-label="One keyhole close up">{close}</svg><figcaption>One keyhole, close up</figcaption></figure>
 <figure>{side_view(p)}<figcaption>Our post (teal), from the side</figcaption></figure>
 </div>
 <p><small>{" ".join(notes)}</small></p>"""
@@ -431,11 +431,11 @@ search.oninput = maker.oninput = () => document.querySelectorAll("tbody tr").for
 def sits(position, key, first, last):
     """In words, where a percentage puts the keyholes. Within 2% of the middle is centred, as pictures are no better than that"""
     if key not in position:
-        return position.get("placed", "Not known")
+        return position["placed"] if key == "across" and "placed" in position else "Not known"
     percent = float(position[key])
     off = abs(percent - 50)
     where = "Centred" if off <= 2 else "Partly centred" if off <= 15 else first if percent < 50 else last
-    return f"{where} ({percent:g}%)"
+    return f"{where} ({percent:.0f}%)"
 
 
 METHOD = {"cad": "Its CAD file", "drawing": "Scaled from a drawing", "photo": "From a photo"}
