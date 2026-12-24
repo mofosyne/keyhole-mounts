@@ -264,15 +264,17 @@ def drawings(p):
     close = (keyhole(x, y, hole * k, slot * k, length * k)
              + f'<circle class="faint" cx="{x}" cy="{y:.1f}" r="{head:.1f}"/>'
              + f'<rect class="post" x="{x - neck:.1f}" y="{end:.1f}" width="{2 * neck:.1f}" height="{neck_l:.1f}" rx="{neck:.1f}"/>'
-             + across(x - slot / 2 * k, x + slot / 2 * k, 32, f"slot {label['slot_w']}")
+             + across(x - slot / 2 * k, x + slot / 2 * k, 32, f"slot {label['slot_w']} wide")
              + across(x - hole / 2 * k, x + hole / 2 * k, y + hole / 2 * k + 32, f"opening {label['hole_d']}"))
     edge = x + hole / 2 * k
     close += f'<path class="centre" d="M{x - hole / 2 * k - 8:.1f} {y:.1f}H{edge + 8:.1f}M{x} {y - 12:.1f}V{y + hole / 2 * k + 8:.1f}"/>'
     if p["slot_len"]:
-        close += (f'<path class="faint" d="M{x + slot / 2 * k:.1f} {end:.1f}H{edge + 54:.1f}M{edge + 8:.1f} {y:.1f}h6'
-                  f'M{x} {y + hole / 2 * k:.1f}H{edge + 54:.1f}"/>')
-        close += down(end, y, x + hole / 2 * k + 14, f"{length:g}")
-        close += down(end, y + hole / 2 * k, x + hole / 2 * k + 54, f"{length + hole / 2:g}")
+        # opening + slot = the whole keyhole, all of which can be measured from the outside
+        lip = y - hole / 2 * k
+        close += (f'<path class="faint" d="M{x + slot / 2 * k:.1f} {end:.1f}H{edge + 100:.1f}M{x} {lip:.1f}H{edge + 14:.1f}'
+                  f'M{x} {y + hole / 2 * k:.1f}H{edge + 100:.1f}"/>')
+        close += down(end, lip, edge + 14, f"slot {length - hole / 2:g} long")
+        close += down(end, y + hole / 2 * k, edge + 100, f"{length + hole / 2:g} total")
     tall = y + hole / 2 * k + 45
     notes = ["Sizes in mm, seen from the back as it hangs. Close up, our printed post goes in at the dashed circle and ends up at the teal part."
              if p["spacing"] else "Sizes in mm, seen from the back. Close up, our printed post goes in at the dashed circle and slides to the teal part."]
@@ -289,7 +291,7 @@ def drawings(p):
         notes.append("Slot length is not known, so it is only a sketch.")
     return f"""<div class="drawings">
 <figure><svg viewBox="0 0 350 {height:.0f}" role="img" aria-label="Where the keyholes are">{where}</svg><figcaption>Where the keyholes are</figcaption></figure>
-<figure><svg class="close" viewBox="0 0 230 {tall:.0f}" role="img" aria-label="One keyhole close up">{close}</svg><figcaption>One keyhole, close up</figcaption></figure>
+<figure><svg class="close" viewBox="0 0 270 {tall:.0f}" role="img" aria-label="One keyhole close up">{close}</svg><figcaption>One keyhole, close up</figcaption></figure>
 <figure>{side_view(p)}<figcaption>Our post (teal), from the side</figcaption></figure>
 </div>
 <p><small>{" ".join(notes)}</small></p>"""
@@ -431,7 +433,8 @@ def product_page(p):
               ("Our printed post reaches", f"{post_depth(p):.1f} mm in from the outside" + ("" if p["wall_t"] else f", if the wall is {STAND_IN_WALL} mm")),
               ("Space inside the object", f"{p['max_depth']:g} mm from the outside before anything is hit" if p["max_depth"] else f"At least {p['clear']:g} mm, from the screw the manual asks for. Check yours" if p["clear"] else "Not known, check yours")]
     if p["slot_len"]:
-        facts.append(("Keyhole length", f"{p['slot_len'] + p['hole_d'] / 2:g} mm end to end, {p['slot_len']:g} mm from the middle of the opening"))
+        facts += [("Slot length", f"{p['slot_len'] - p['hole_d'] / 2:g} mm past the opening"),
+                  ("Whole keyhole", f"{p['slot_len'] + p['hole_d'] / 2:g} mm long")]
     if p["standoff"]:
         facts.append(("Held off the plate by", size("standoff")))
     if p["link"]:
