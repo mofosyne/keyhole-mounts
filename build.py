@@ -205,9 +205,9 @@ def side_view(p):
             f'H{shoulder:.1f}L{under:.1f} {y + neck:.1f}H{x - 4}Z"/>')
     about = "" if p["wall_t"] else "about "
     out += across(x, x + w, y - half - 12, f"wall {wall:g}" if p["wall_t"] else "wall ?")
-    out += across(x, tip, far + 30, f"post {about}{depth:.1f}")
+    out += across(x, tip, far + 30, f"our post, {about}{depth:.1f} deep")
     if limit:
-        out += f'<path class="limit" d="M{x + limit * k:.1f} {y - half:.1f}V{far:.1f}"/>' + across(x, x + limit * k, far + 60, f"room {limit:g}")
+        out += f'<path class="limit" d="M{x + limit * k:.1f} {y - half:.1f}V{far:.1f}"/>' + across(x, x + limit * k, far + 60, f"space inside, {limit:g} deep")
     return f'<svg class="side" viewBox="0 0 240 {far + (72 if limit else 42):.0f}" role="img" aria-label="A post in the keyhole, from the side">{out}</svg>'
 
 
@@ -258,12 +258,12 @@ def drawings(p):
         close += down(end, y, x + hole / 2 * k + 14, f"{length:g}")
         close += down(end, y + hole / 2 * k, x + hole / 2 * k + 54, f"{length + hole / 2:g} long")
     tall = y + hole / 2 * k + 45
-    notes = ["Sizes in mm, seen from the back as it hangs. Close up, the post goes in at the lower dashed circle and drops to the upper one."
-             if p["spacing"] else "Sizes in mm, seen from the back. Close up, the post goes in at the lower dashed circle and slides to the upper one."]
+    notes = ["Sizes in mm, seen from the back as it hangs. Close up, our printed post (teal) goes in at the lower dashed circle and ends up at the upper one."
+             if p["spacing"] else "Sizes in mm, seen from the back. Close up, our printed post (teal) goes in at the lower dashed circle and slides to the upper one."]
     if not body:
         notes.append("The dashed outline of the object is a guess: we do not have its size.")
     if p["max_depth"]:
-        notes.append("The red line is the first thing the post could hit inside.")
+        notes.append("The red line is the first thing inside that our post could hit, so the post must be shorter than that.")
     if p["guessed"]:
         notes.append("“About” sizes are typical for the screw, not measured.")
     if not p["slot_len"]:
@@ -271,7 +271,7 @@ def drawings(p):
     return f"""<div class="drawings">
 <figure><svg viewBox="0 0 350 {height:.0f}" role="img" aria-label="Where the keyholes are">{where}</svg><figcaption>Where the keyholes are</figcaption></figure>
 <figure><svg class="close" viewBox="0 0 250 {tall:.0f}" role="img" aria-label="One keyhole close up">{close}</svg><figcaption>One keyhole, close up</figcaption></figure>
-<figure>{side_view(p)}<figcaption>A post in it, from the side</figcaption></figure>
+<figure>{side_view(p)}<figcaption>Our printed post (teal) in the keyhole, from the side</figcaption></figure>
 </div>
 <p><small>{" ".join(notes)}</small></p>"""
 
@@ -409,8 +409,8 @@ def product_page(p):
     if p["ring_d"] and p["body_w"]:
         facts.append(("Object", f"{p['body_w']:g} mm across"))
     facts += [("Round opening", size("hole_d")), ("Slot width", size("slot_w")), ("Wall thickness at the keyhole", size("wall_t")),
-              ("Post goes in", f"{post_depth(p):.1f} mm from the outside" + ("" if p["wall_t"] else f", if the wall is {STAND_IN_WALL} mm")),
-              ("Room inside", f"{p['max_depth']:g} mm from the outside" if p["max_depth"] else "Not known, check yours")]
+              ("Our printed post reaches", f"{post_depth(p):.1f} mm in from the outside" + ("" if p["wall_t"] else f", if the wall is {STAND_IN_WALL} mm")),
+              ("Space inside the object", f"{p['max_depth']:g} mm from the outside before anything is hit" if p["max_depth"] else "Not known, check yours")]
     if p["slot_len"]:
         facts.append(("Keyhole length", f"{p['slot_len'] + p['hole_d'] / 2:g} mm end to end, {p['slot_len']:g} mm from the middle of the opening"))
     if p["standoff"]:
@@ -433,7 +433,7 @@ def product_page(p):
                 f'<li>Fit test: {others(p, "test", "stl", "scad")}</li>')
 
     if not p["max_depth"]:
-        main += (f"\n<p><b>Check the depth first.</b> The post goes about {post_depth(p):.0f} mm in from the outside. Make sure there is no display, "
+        main += (f"\n<p><b>Check the depth first.</b> Our printed post goes about {post_depth(p):.0f} mm in from the outside. Make sure there is no display, "
                  "battery or circuit board that close behind the keyhole.</p>")
     outline = outline_view = ""
     if has_outline(p):
