@@ -408,7 +408,7 @@ def page(title, body, here, up=""):
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(title)}</title><link rel="stylesheet" href="{up}style.css"></head><body>
 <nav><b>keyhole-mounts</b>{menu}<a href="{REPO}">GitHub</a></nav>
-{body}<footer><a href="{up}about.html">About this project, and how AI was used</a> | <a href="{up}alternatives.html">Alternatives</a> | <a href="{up}positions.html">Where keyholes sit</a></footer></body></html>
+{body}<footer><a href="{up}about.html">About this project, and how AI was used</a> | <a href="{up}alternatives.html">Alternatives</a> | <a href="{up}positions.html">Where keyholes sit</a> | <a href="{up}screws.html">Screws makers ask for</a></footer></body></html>
 """
 
 
@@ -440,7 +440,7 @@ const search = document.querySelector("#q"), maker = document.querySelector("#ma
 search.oninput = maker.oninput = () => document.querySelectorAll("tbody tr").forEach(tr => tr.hidden =
   !tr.textContent.toLowerCase().includes(search.value.trim().toLowerCase()) || (maker.value && tr.dataset.maker !== maker.value))
 </script>
-<p><a href="keyhole-mounts.rec">All data as a recfile</a></p>
+<p><a href="screws.html">Compare the screws makers ask for</a> | <a href="keyhole-mounts.rec">All data as a recfile</a></p>
 """, here="./")
 
 
@@ -475,6 +475,30 @@ def positions(products):
     rows = "".join(f'<tr><td><a href="products/{p["id"]}/">{html.escape(p["name"])}</a></td><td>{sits(p["position"], "across", "To the left", "To the right")}</td>'
                    f'<td>{sits(p["position"], "down", "Near the top", "Near the bottom")}</td><td>{METHOD[p["position"]["method"]]}</td></tr>\n' for p in products if p["position"])
     return f"<tr><th>Product</th><th>Across</th><th>Down</th><th>How we know</th></tr>\n{rows}"
+
+
+def screws(products):
+    """What the makers' manuals say about screws. Products with the same instructions share a row"""
+    groups = {}
+    for p in products:
+        if p["basis"] == "manual":
+            says = tuple(p.get(k) for k in ("maker_screw", "head_min", "head_max", "head_t", "screw_out"))
+            groups.setdefault((p.get("maker", ""), says), []).append(p)
+
+    def mm(x):
+        return "-" if x is None else f"{x:g} mm"
+
+    rows, silent = "", []
+    for (maker, says), group in groups.items():
+        names = ", ".join(f'<a href="products/{p["id"]}/">{html.escape(p["product"])}</a>' for p in group)
+        if not any(says):
+            silent.append(f"{html.escape(maker)} {names}")
+            continue
+        screw, lo, hi, thick, out = says
+        wide = mm(lo) if lo == hi else f"{lo:g} to {hi:g} mm"
+        rows += (f"<tr><td><b>{html.escape(maker)}</b><small>{names}</small></td><td>{html.escape(screw or '-')}</td>"
+                 f"<td style=\"white-space: nowrap\">{wide}</td><td>{mm(thick)}</td><td>{mm(out)}</td></tr>\n")
+    return ("<tr><th>Product</th><th>Screw</th><th>Head width</th><th>Head thickness, at most</th><th>Leave sticking out</th></tr>\n" + rows, "; ".join(silent))
 
 
 def button(p, what, name):
@@ -603,10 +627,12 @@ def site(products):
         (folder(p) / "index.html").write_text(product_page(p), encoding="utf-8")
         (folder(p) / f"{p['id']}-paper.html").write_text(paper_guide(p), encoding="utf-8")
     options = "".join(f'<option value="{p["id"]}">{html.escape(p["name"])}</option>' for p in products)
-    screws = "".join(f"<tr><td>{name}</td><td>{hole:g}</td><td>{slot:g}</td></tr>\n" for name, (hole, slot) in SCREWS.items())
-    for name, title in (("custom", "Make your own"), ("howto", "How to"), ("about", "About"), ("alternatives", "Alternatives"), ("positions", "Where keyholes sit"), ("contribute", "Contribute")):
+    screw_rows, silent = screws(products)
+    presets = "".join(f"<tr><td>{name}</td><td>{hole:g}</td><td>{slot:g}</td></tr>\n" for name, (hole, slot) in SCREWS.items())
+    for name, title in (("custom", "Make your own"), ("howto", "How to"), ("about", "About"), ("alternatives", "Alternatives"), ("positions", "Where keyholes sit"), ("screws", "Screws makers ask for"), ("contribute", "Contribute")):
         body = (ROOT / "web" / f"{name}.html").read_text(encoding="utf-8")
-        for mark, value in (("@REPO@", REPO), ("@OPTIONS@", options), ("@SCREWS@", screws), ("@POSITIONS@", positions(products))):
+        for mark, value in (("@REPO@", REPO), ("@OPTIONS@", options), ("@SCREWS@", presets), ("@POSITIONS@", positions(products)),
+                            ("@MAKER_SCREWS@", screw_rows), ("@SILENT@", silent)):
             body = body.replace(mark, value)
         (SITE / f"{name}.html").write_text(page(f"{title} - keyhole-mounts", body, here=f"{name}.html"), encoding="utf-8")
     (SITE / "index.html").write_text(index(products), encoding="utf-8")
