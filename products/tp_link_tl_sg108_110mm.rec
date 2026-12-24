@@ -1,7 +1,7 @@
-id: sg105_52
-product: TP-Link TL-SG105 (52 mm version)
+id: tp_link_tl_sg108_110mm
+product: TP-Link TL-SG108 (110 mm version)
 kind: product
-spacing: 52
+spacing: 110
 screw: M3.5
 wall_t: 1.5
 basis: manual

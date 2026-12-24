@@ -87,13 +87,17 @@ def all_records():
     return "\n\n".join(p.read_text(encoding="utf-8").strip() for p in files("products") + files("confirmations")) + "\n"
 
 
+def folder(p):
+    return SITE / "products" / p["id"]
+
+
 def standalone(model):
     """A model with parts.scad copied in, so that it works as a single download"""
     text = (ROOT / f"{model}.scad").read_text(encoding="utf-8").replace("use <parts.scad>\n\n", "")
     return text + "\n" + (ROOT / "parts.scad").read_text(encoding="utf-8")
 
 
-def make(folder, model, p, **sizes):
+def make(what, model, p, **sizes):
     """The model with this product's sizes filled in, and its STL"""
     text = f"// Sizes for: {p['product']}\n" + standalone(model)
     for name, value in sizes.items():
@@ -101,7 +105,7 @@ def make(folder, model, p, **sizes):
         text, found = re.subn(rf"(?m)^{name} = [\d.]+;", line, text, count=1)
         if not found:
             sys.exit(f"{model}.scad has no setting called {name}")
-    scad = SITE / folder / f"{p['id']}.scad"
+    scad = folder(p) / f"{p['id']}-{what}.scad"
     scad.write_text(text, encoding="utf-8")
     subprocess.run([OPENSCAD, "-o", str(scad.with_suffix(".stl")), str(scad)], check=True)
 
@@ -195,10 +199,10 @@ def index(products):
         css, label = status(p)
         what = "3D print" if p["kind"] == "print" else "Product"
         where = f": {anchors(p['link'])}" if p["link"] else ""
-        rows += f"""<tr><td><a href="p/{p["id"]}.html"><b>{html.escape(p["product"])}</b></a><small>{what}{where}</small></td>
+        rows += f"""<tr><td><a href="products/{p["id"]}/"><b>{html.escape(p["product"])}</b></a><small>{what}{where}</small></td>
 <td>{arrangement(p)}</td>
 <td><span class="tag {css}">{label}</span></td>
-<td><a href="p/{p["id"]}.html">3D preview and downloads</a></td></tr>
+<td><a href="products/{p["id"]}/">3D preview and downloads</a></td></tr>
 """
     return page("keyhole-mounts", f"""<h1>keyhole-mounts</h1>
 <p>Wall mounts for anything with keyhole slots. Hang it on adhesive strips, or use a drill guide for screws.</p>
@@ -242,47 +246,46 @@ def product_page(p):
     table = "".join(f"<tr><th>{k}</th><td>{v}</td></tr>\n" for k, v in facts)
 
     if ready(p):
-        mount = f'<a href="../mount/{p["id"]}.stl" download>Strip mount STL</a> or <a href="../mount/{p["id"]}.scad" download>.scad</a>'
+        mount = f'<a href="{p["id"]}-mount.stl" download>Strip mount STL</a> or <a href="{p["id"]}-mount.scad" download>.scad</a>'
     else:
         why = ("The wall thickness is not known, so the preview uses a stand-in." if p["wall_t"] is None
                else "Nobody has checked these sizes on a real one.")
-        mount = f'<a href="../mount/{p["id"]}.scad" download>Strip mount .scad</a><small>Sizes filled in. No ready-made STL yet. {why}</small>'
+        mount = f'<a href="{p["id"]}-mount.scad" download>Strip mount .scad</a><small>Sizes filled in. No ready-made STL yet. {why}</small>'
 
     reports = "".join(
         f"<li><b>{e(c['made'].replace('_', ' '))}: {e(c['result'].replace('_', ' '))}</b>, {e(c['date'])}"
         + "".join(f"<small>{e(k.replace('_', ' '))}: {e(c[k])}</small>"
                   for k in ("by", "hw_version", "settings", "printer", "material", "notes") if k in c) + "</li>\n"
         for c in p["reports"])
-    return page(f"{p['product']} - keyhole-mounts", f"""<p><a href="../">All products</a> · <a href="{REPO}">GitHub repo</a></p>
+    return page(f"{p['product']} - keyhole-mounts", f"""<p><a href="../../">All products</a> · <a href="{REPO}">GitHub repo</a></p>
 <h1>{e(p["product"])}</h1>
 <p><span class="tag {css}">{label}</span></p>
 <p>{e(p.get("notes", ""))}</p>
-<div class="view"><div id="view" data-src="../mount/{p["id"]}.stl"></div>
-<p><button data-src="../mount/{p["id"]}.stl">Strip mount</button> <button data-src="../test/{p["id"]}.stl">Fit test</button> <button data-src="../guide/{p["id"]}.stl">Drill guide</button>
+<div class="view"><div id="view" data-src="{p["id"]}-mount.stl"></div>
+<p><button data-src="{p["id"]}-mount.stl">Strip mount</button> <button data-src="{p["id"]}-test.stl">Fit test</button> <button data-src="{p["id"]}-guide.stl">Drill guide</button>
 <small>Drag to turn, scroll or pinch to zoom.</small></p></div>
 <h2>Download</h2>
 <ul><li>{mount}</li>
-<li><a href="../test/{p["id"]}.stl" download>Fit test STL</a> or <a href="../test/{p["id"]}.scad" download>.scad</a><small>One post. Print this before the mount.</small></li>
-<li><a href="../guide/{p["id"]}.stl" download>Drill guide STL</a> or <a href="../guide/{p["id"]}.scad" download>.scad</a></li>
-<li><a href="../paper/{p["id"]}.html">Paper drilling template</a> (A4, print at 100%)</li></ul>
+<li><a href="{p["id"]}-test.stl" download>Fit test STL</a> or <a href="{p["id"]}-test.scad" download>.scad</a><small>One post. Print this before the mount.</small></li>
+<li><a href="{p["id"]}-guide.stl" download>Drill guide STL</a> or <a href="{p["id"]}-guide.scad" download>.scad</a></li>
+<li><a href="{p["id"]}-paper.html">Paper drilling template</a> (A4, print at 100%)</li></ul>
 <h2>Sizes</h2>
 <table class="facts">{table}</table>
 <h2>Reports</h2>
 {f"<ul>{reports}</ul>" if reports else "<p>None yet.</p>"}
-<p><a href="../contribute.html?product={p["id"]}">Report whether it fits</a></p>
+<p><a href="../../contribute.html?product={p["id"]}">Report whether it fits</a></p>
 <script type="importmap">{{"imports": {{"three": "{THREE}/build/three.module.js", "three/addons/": "{THREE}/examples/jsm/"}}}}</script>
-<script type="module" src="../viewer.js"></script>
-""", up="../")
+<script type="module" src="../../viewer.js"></script>
+""", up="../../")
 
 
 def site(products):
     shutil.rmtree(SITE, ignore_errors=True)
-    for d in ("mount", "test", "guide", "paper", "p"):
-        (SITE / d).mkdir(parents=True)
     for p in products:
+        folder(p).mkdir(parents=True)
         make_all(p)
-        (SITE / "p" / f"{p['id']}.html").write_text(product_page(p), encoding="utf-8")
-        (SITE / "paper" / f"{p['id']}.html").write_text(paper_guide(p), encoding="utf-8")
+        (folder(p) / "index.html").write_text(product_page(p), encoding="utf-8")
+        (folder(p) / f"{p['id']}-paper.html").write_text(paper_guide(p), encoding="utf-8")
     options = "".join(f'<option value="{p["id"]}">{html.escape(p["product"])}</option>' for p in products)
     contribute = (ROOT / "web" / "contribute.html").read_text(encoding="utf-8")
     (SITE / "contribute.html").write_text(contribute.replace("@REPO@", REPO).replace("@OPTIONS@", options), encoding="utf-8")

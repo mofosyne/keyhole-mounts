@@ -1,5 +1,8 @@
 # One file per product, named after its id. All sizes in mm.
 #
+# id:       maker, model, then version if sizes differ: tp_link_tl_sg105_52mm.
+#           It becomes the web address, so do not change it later
+#
 # kind:     product = something you buy, print = something you 3D print
 # link:     product page, or where to download the 3D print. Repeat the line if
 #           it is on more than one site

@@ -30,5 +30,5 @@ foot = 1;
 /* [Hidden] */
 $fn = 64;
 
-linear_extrude(2) rrect(20, 20, 3);
-translate([0, 0, 1.99]) post(hole_d, slot_w, wall_t, standoff, neck_max, neck_gap, head_gap, wall_gap, foot);
+linear_extrude(1.5) rrect(20, 20, 3);
+translate([0, 0, 1.49]) post(hole_d, slot_w, wall_t, standoff, neck_max, neck_gap, head_gap, wall_gap, foot);

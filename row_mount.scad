@@ -36,7 +36,7 @@ wall_gap = 0.5;
 neck_max = 6;
 // Flare at the foot of each post. The object sits about this far off the plate
 foot = 1;
-plate_t = 2;
+plate_t = 1.5;
 // Plate showing around the strip
 margin = 2;
 // Height of the rail between the posts

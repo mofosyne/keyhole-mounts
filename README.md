@@ -63,7 +63,7 @@ Everything is in [recfiles](https://www.gnu.org/software/recutils/), one record 
 The fields are explained in [`products/00-schema.rec`](products/00-schema.rec) and [`confirmations/00-schema.rec`](confirmations/00-schema.rec). For example:
 
 ```
-id: trmnl_boklu
+id: boklu_trmnl_7_5_case
 product: TRMNL 7.5 case by boklu
 kind: print
 link: https://www.printables.com/model/1845014-slim-wall-mounted-framehousing-for-the-seeed-trmnl | Printables | STEP, STL and 3MF files
