@@ -60,6 +60,7 @@ See [PHILOSOPHY.md](PHILOSOPHY.md) for what belongs here and what does not, and 
 Everything is in [recfiles](https://www.gnu.org/software/recutils/), one record per file so that pull requests never clash:
 
 - `products/<id>.rec`: what it is, where to get it, and its keyhole sizes
+- `positions/<product>.rec`: where the keyholes sit on the object, and the evidence for it
 - `confirmations/<product>-<date>-<anything>.rec`: someone printed one, and whether it fitted
 
 The fields are explained in [`products/00-schema.rec`](products/00-schema.rec) and [`confirmations/00-schema.rec`](confirmations/00-schema.rec). For example:
@@ -98,7 +99,7 @@ To build it yourself, install OpenSCAD, recutils and xvfb, then run `python3 bui
 ## Licence
 
 - **Code, models and generated files:** [MIT](LICENSE). Print, sell or change them, and keep the notice if you share the files.
-- **Data in `products/` and `confirmations/`:** [CC0](LICENSE-DATA). Use it for anything, no credit needed.
+- **Data in `products/`, `positions/` and `confirmations/`:** [CC0](LICENSE-DATA). Use it for anything, no credit needed.
 
 Anything you contribute is shared under the same terms. The products themselves, and the 3D prints linked here, belong to their makers and have their own licences.
 

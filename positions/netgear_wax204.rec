@@ -1,0 +1,10 @@
+product: netgear_wax204
+date: 2026-12-25
+method: photo
+source: https://fccid.io/PY320100480/External-Photos/External-photos-4876123.pdf | FCC external photos, PY320100480 | The unit shown is an RAX10, filed as the same hardware
+page: 5
+left_right: centred
+up_down: top
+measured: In a 4x enlargement the 105 mm spacing is 786 px (x 514 to 1300), so 7.49 px/mm. Body x 72 to 1735. The keyholes' middle is 0.5 mm from the body's middle
+check: Width comes out 222 mm and the data sheet says 236 mm, 6% short. Height comes out 126 mm and the data sheet says 184 mm, because the unit is tilted away from the camera
+limits: Good enough to see that it is centred left to right, and that the keyholes are nearer the edge with the ports. The tilt means the distance to the top edge cannot be measured

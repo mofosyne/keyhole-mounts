@@ -24,6 +24,7 @@ SCREWS = {   # typical round opening and slot width: about 1 mm over a pan head,
 INCH = {"M3": "No. 4", "M3.5": "No. 6", "M4": "No. 8", "M5": "No. 10"}   # nearest wood screw
 THIN_HEAD = 1.5     # a thin screw head. Real ones are usually thicker, so sums using it are on the safe side
 STAND_IN_WALL = 4   # what the .scad files use when wall_t is not known
+MOUNT_DROP = 56     # how far a row mount reaches below the top end of the slots, with medium strips
 WALLS = 4   # enough to make the posts solid
 MODELS = ("row_mount", "ring_mount", "fit_test", "outline", "drill_guide")
 SIZES = ("posts", "spacing", "ring_d", "hole_d", "slot_w", "slot_len", "wall_t", "screw_out", "max_depth", "standoff",
@@ -88,18 +89,23 @@ def load():
         if p["wall_t"] is None and p["screw_out"]:
             p["wall_t"] = p["screw_out"] - THIN_HEAD   # any thicker and the maker's screw would not hook on
             p["guessed"].append("wall_t")
-        p["reports"] = []
+        p["reports"], p["position"] = [], None
         products[p["id"]] = p
     for path in files("confirmations")[1:]:
         c = read(path)
         if c.get("product") not in products:
             sys.exit(f"{path}: no product with id {c.get('product')}")
         products[c["product"]]["reports"].append(c)
+    for path in files("positions")[1:]:
+        c = read(path)
+        if c.get("product") not in products:
+            sys.exit(f"{path}: no product with id {c.get('product')}")
+        products[c["product"]]["position"] = c
     return sorted(products.values(), key=lambda p: p["name"].lower())
 
 
 def all_records():
-    return "\n\n".join(p.read_text(encoding="utf-8").strip() for p in files("products") + files("confirmations")) + "\n"
+    return "\n\n".join(p.read_text(encoding="utf-8").strip() for p in files("products") + files("confirmations") + files("positions")) + "\n"
 
 
 def folder(p):
@@ -225,7 +231,7 @@ def drawings(p):
     label = {k: ("about " if k in p["guessed"] else "") + f"{p[k]:g}" for k in ("hole_d", "slot_w")}
 
     if p["ring_d"]:
-        cx, cy = 160, 125
+        cx, cy, beside = 160, 125, False
         body = p["body_w"] is not None
         k = 115 / ((p["body_w"] or 1.35 * p["ring_d"]) / 2)
         r = p["ring_d"] / 2 * k
@@ -236,6 +242,7 @@ def drawings(p):
         height = 285 if body else 250
     else:
         body = has_outline(p)
+        beside = not body and p["position"] and p["position"]["left_right"] == "one_side"
         width, tall, above = ((p["body_w"], p["body_h"], p["slot_top"]) if body else
                               (1.35 * p["spacing"] + 2 * hole, max(0.6 * p["spacing"], 5 * hole), 1.5 * hole))
         k = min(270 / width, 190 / tall)
@@ -247,12 +254,15 @@ def drawings(p):
                  + f'<path class="centre" d="M{cx - half:.1f} 30V{y + hole * k:.1f}M{cx + half:.1f} 30V{y + hole * k:.1f}M{cx - half - hole * k:.1f} {y:.1f}h{2 * hole * k:.1f}M{cx + half - hole * k:.1f} {y:.1f}h{2 * hole * k:.1f}"/>'
                  + across(cx - half, cx + half, 25, f"{p['spacing']:g} between centres"))
         height = bottom + 12
+        if beside:
+            where = where[where.index("/>") + 2:]
+            height = y + hole * k + 15
         if body:
             side = f"{(width - p['spacing']) / 2:g}"
             where += (across(left, right, bottom + 32, f"{width:g}") + down(top, bottom, right + 14, f"{tall:g}")
                       + across(left, cx - half, 25, side) + across(cx + half, right, 25, side)
                       + f'<path class="faint" d="M{left:.1f} 30V{top}M{right:.1f} 30V{top}M{cx - half:.1f} {top + above * k:.1f}h45"/>'
-                      + down(top, top + above * k, cx - half + 38, f"{above:g}, edge to slot"))
+                      + down(top, top + above * k, cx - half + 38, f"{above:g}" + (", edge to slot" if half > 100 else "")))
             height = bottom + 45
 
     k = min(80 / hole, 150 / (hole / 2 + length))
@@ -277,14 +287,16 @@ def drawings(p):
         close += (f'<path class="faint" d="M{x - slot / 2 * k:.1f} {end:.1f}H{back:.1f}"/>'
                   f'<path d="M{back:.1f} {end:.1f}V{y:.1f}M{back - 5:.1f} {end:.1f}h10M{back - 5:.1f} {y:.1f}h10"/>'
                   f'<text x="{back - 9:.1f}" y="{(end + y) / 2 + 5:.1f}" text-anchor="end">{length:g}</text>')
-        close += down(end, lip, edge + 14, f"slot {length - hole / 2:g} long")
-        close += down(end, y + hole / 2 * k, edge + 100, f"{length + hole / 2:g} total")
+        close += down(end, lip, edge + 14, f"slot {round(length - hole / 2, 1):g} long")
+        close += down(end, y + hole / 2 * k, edge + 100, f"{round(length + hole / 2, 1):g} total")
     tall = y + hole / 2 * k + 45
     notes = ["Sizes in mm, seen from the back as it hangs. Close up, our printed post goes in at the dashed circle and ends up at the teal part."
              if p["spacing"] else "Sizes in mm, seen from the back. Close up, our printed post goes in at the dashed circle and slides to the teal part."]
     notes.insert(1, "Thin red lines mark the middle of each round opening.")
-    if not body:
-        notes.append("The dashed outline is a guess. We do not know the size of the object, or where on it the keyholes sit.")
+    if beside:
+        notes.append("The object is not drawn. We know these keyholes are along one side of it, but not its sizes.")
+    elif not body:
+        notes.append("The dashed outline is only a sketch, not the real size or position. See “Where the keyholes sit” below for what we know.")
     if p["max_depth"]:
         notes.append("The thick red line is the first thing inside that our post could hit, so the post must be shorter than that.")
     if p["guessed"]:
@@ -371,7 +383,7 @@ def page(title, body, here, up=""):
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(title)}</title><link rel="stylesheet" href="{up}style.css"></head><body>
 <nav><b>keyhole-mounts</b>{menu}<a href="{REPO}">GitHub</a></nav>
-{body}<footer><a href="{up}about.html">About this project, and how AI was used</a> | <a href="{up}alternatives.html">Alternatives</a></footer></body></html>
+{body}<footer><a href="{up}about.html">About this project, and how AI was used</a> | <a href="{up}alternatives.html">Alternatives</a> | <a href="{up}positions.html">Where keyholes sit</a></footer></body></html>
 """
 
 
@@ -407,6 +419,28 @@ search.oninput = maker.oninput = () => document.querySelectorAll("tbody tr").for
 """, here="./")
 
 
+SITS = {"centred": "Centred", "one_side": "Along one side", "not_known": "Not known", "top": "Near the top", "middle": "In the middle", "bottom": "Near the bottom"}
+METHOD = {"cad": "Its CAD file", "drawing": "Scaled from a drawing", "photo": "From a photo"}
+
+
+def evidence(p):
+    """How we know where the keyholes sit, in enough detail to repeat it"""
+    c, e = p["position"], html.escape
+    if not c:
+        return "<p>Not known. If you have one, <a href=\"../../contribute.html\">measure it for us</a>.</p>"
+    link = anchors([c["source"]], describe=True) + (f"<small>Page {e(c['page'])}</small>" if "page" in c else "")
+    rows = [("Left to right", SITS[c["left_right"]]), ("Up and down", SITS[c["up_down"]]), ("How we know", METHOD[c["method"]]), ("Source", link),
+            ("Measured", e(c["measured"])), ("Check", e(c["check"]))] + ([("Limits", e(c["limits"]))] if "limits" in c else [])
+    return '<table class="facts">' + "".join(f"<tr><th>{k}</th><td>{v}</td></tr>\n" for k, v in rows) + "</table>"
+
+
+def positions(products):
+    """Every product whose keyhole position we have evidence for"""
+    rows = "".join(f'<tr><td><a href="products/{p["id"]}/">{html.escape(p["name"])}</a></td><td>{SITS[p["position"]["left_right"]]}</td>'
+                   f'<td>{SITS[p["position"]["up_down"]]}</td><td>{METHOD[p["position"]["method"]]}</td></tr>\n' for p in products if p["position"])
+    return f"<tr><th>Product</th><th>Left to right</th><th>Up and down</th><th>How we know</th></tr>\n{rows}"
+
+
 def button(p, what, name):
     return (f'<p><a class="button" href="{p["id"]}-{what}.3mf" download>Download the {name} (3MF)</a>'
             f'<small>For PrusaSlicer, with {WALLS} walls already set. In another slicer, set {WALLS} walls yourself.</small></p>')
@@ -437,8 +471,8 @@ def product_page(p):
               ("Our printed post reaches", f"{post_depth(p):.1f} mm in from the outside" + ("" if p["wall_t"] else f", if the wall is {STAND_IN_WALL} mm")),
               ("Space inside the object", f"{p['max_depth']:g} mm from the outside before anything is hit" if p["max_depth"] else f"At least {p['clear']:g} mm, from the screw the manual asks for. Check yours" if p["clear"] else "Not known, check yours")]
     if p["slot_len"]:
-        facts += [("Slot length", f"{p['slot_len'] - p['hole_d'] / 2:g} mm past the opening, {p['slot_len']:g} mm from its middle"),
-                  ("Whole keyhole", f"{p['slot_len'] + p['hole_d'] / 2:g} mm long")]
+        facts += [("Slot length", f"{round(p['slot_len'] - p['hole_d'] / 2, 1):g} mm past the opening, {p['slot_len']:g} mm from its middle"),
+                  ("Whole keyhole", f"{round(p['slot_len'] + p['hole_d'] / 2, 1):g} mm long")]
     if p["standoff"]:
         facts.append(("Held off the plate by", size("standoff")))
     if p["link"]:
@@ -465,6 +499,10 @@ def product_page(p):
         main += (f"\n<p><b>Check the depth first.</b> {known}Our printed post goes about {post_depth(p):.1f} mm in from the outside. Make sure there is no display, "
                  "battery or circuit board that close behind the keyhole.</p>")
     outline = outline_view = ""
+    if has_outline(p):
+        below = MOUNT_DROP - (p["body_h"] - p["slot_top"])
+        if below > 0:
+            main += f"\n<p><b>The mount is taller than this object.</b> It would show about {below:.0f} mm below it, and the strip tabs a little more.</p>"
     if has_outline(p):
         outline = f'<li>Outline: {others(p, "outline", "stl", "scad")}<small>Optional. Slips over the posts to show where it will hang, so you can get it level. Lift it off after.</small></li>\n'
         outline_view = f' <button data-src="{p["id"]}-outline.stl">Outline</button>'
@@ -499,6 +537,8 @@ def product_page(p):
 <h2>Sizes</h2>
 {drawings(p)}
 <table class="facts">{table}</table>
+<h2>Where the keyholes sit</h2>
+{evidence(p)}
 <h2>Reports</h2>
 {f"<ul>{reports}</ul>" if reports else "<p>None yet.</p>"}
 <p><a href="../../contribute.html?product={p["id"]}">Report whether it fits</a></p>
@@ -519,9 +559,9 @@ def site(products):
         (folder(p) / f"{p['id']}-paper.html").write_text(paper_guide(p), encoding="utf-8")
     options = "".join(f'<option value="{p["id"]}">{html.escape(p["name"])}</option>' for p in products)
     screws = "".join(f"<tr><td>{name}</td><td>{hole:g}</td><td>{slot:g}</td></tr>\n" for name, (hole, slot) in SCREWS.items())
-    for name, title in (("custom", "Make your own"), ("howto", "How to"), ("about", "About"), ("alternatives", "Alternatives"), ("contribute", "Contribute")):
+    for name, title in (("custom", "Make your own"), ("howto", "How to"), ("about", "About"), ("alternatives", "Alternatives"), ("positions", "Where keyholes sit"), ("contribute", "Contribute")):
         body = (ROOT / "web" / f"{name}.html").read_text(encoding="utf-8")
-        for mark, value in (("@REPO@", REPO), ("@OPTIONS@", options), ("@SCREWS@", screws)):
+        for mark, value in (("@REPO@", REPO), ("@OPTIONS@", options), ("@SCREWS@", screws), ("@POSITIONS@", positions(products))):
             body = body.replace(mark, value)
         (SITE / f"{name}.html").write_text(page(f"{title} - keyhole-mounts", body, here=f"{name}.html"), encoding="utf-8")
     (SITE / "index.html").write_text(index(products), encoding="utf-8")

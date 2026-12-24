@@ -1,0 +1,25 @@
+# Evidence for where the keyholes sit on an object. One file per product.
+# Makers give the spacing but hardly ever this, so it has to be worked out.
+#
+# method:     cad     = read from the object's own CAD file
+#             drawing = scaled from a flat drawing, using the known spacing as a ruler
+#             photo   = scaled or judged from a photo
+# source:     where the picture is: URL | name | description. Link to it, do not copy it here
+# page:       page of the document
+# left_right: as the maker means it to hang. one_side = both keyholes are along one side
+# up_down:    top = near the top edge. not_known = the picture cannot settle it
+# measured:   the points measured and the sum, so that anyone can repeat it
+# check:      how the result compares with a size the maker does publish. Without one, say so
+# limits:     what this evidence does not show
+
+%rec: Position
+%doc: Where the keyholes sit on an object, and how we know
+%key: product
+%mandatory: product date method source left_right up_down measured check
+%allowed: product date by method source page left_right up_down measured check limits
+%type: product rec Product
+%type: date date
+%type: method enum cad drawing photo
+%type: left_right enum centred one_side not_known
+%type: up_down enum top middle bottom not_known
+%type: source regexp @^https://[^ |]+( [|] [^|]+)?( [|] [^|]+)?$@
