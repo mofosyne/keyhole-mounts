@@ -1,0 +1,9 @@
+id: sg105_52
+product: TP-Link TL-SG105 (52 mm version)
+kind: product
+spacing: 52
+screw: M3.5
+wall_t: 1.5
+basis: manual
+size_source: https://www.officestationery.co.uk/documents/31199-EXR8TPTLSG108S.pdf
+notes: Earlier hardware versions

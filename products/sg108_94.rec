@@ -1,0 +1,9 @@
+id: sg108_94
+product: TP-Link TL-SG108 (94 mm version)
+kind: product
+spacing: 94
+screw: M3.5
+wall_t: 1.5
+basis: manual
+size_source: https://static.tp-link.com/upload/manual/2023/202306/20230626/7106510299_TL-SG108(UN)9.0_IG.pdf
+notes: Later hardware versions

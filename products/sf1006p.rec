@@ -1,0 +1,8 @@
+id: sf1006p
+product: TP-Link TL-SF1006P
+kind: product
+spacing: 94
+screw: M3.5
+wall_t: 1.5
+basis: manual
+size_source: https://static.tp-link.com/upload/manual/2024/202405/20240531/Wall-Mounting%20Guide_20240530.pdf

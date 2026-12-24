@@ -1,0 +1,18 @@
+:root { color-scheme: light dark; --line: #8884; --soft: #8882 }
+body { font: 16px/1.5 system-ui, sans-serif; max-width: 70rem; margin: auto; padding: 1.5rem 1rem }
+p { max-width: 44rem }
+small { display: block; opacity: .75 }
+input, select, textarea, button { font: inherit; padding: .5rem; box-sizing: border-box; width: 100%; max-width: 28rem }
+button { width: auto; cursor: pointer }
+.wrap { overflow-x: auto; margin: 1rem 0 }
+table { border-collapse: collapse; width: 100%; min-width: 52rem }
+th, td { text-align: left; vertical-align: top; padding: .6rem .7rem; border-bottom: 1px solid var(--line) }
+.n { text-align: right; font-variant-numeric: tabular-nums }
+.tag { padding: .1rem .45rem; border-radius: .3rem; background: var(--soft); white-space: nowrap }
+.tested { background: #2a7d46; color: #fff }
+.measured { background: #2b62a8; color: #fff }
+form label { display: block; margin: .8rem 0 }
+pre { background: var(--soft); padding: .8rem; overflow-x: auto; min-height: 3rem }
+#view { height: 24rem; max-height: 70vh; border-radius: .4rem; background: #e9ebee; color: #222; display: grid; place-items: center; overflow: hidden; touch-action: none }
+.facts { min-width: 0; width: auto }
+.facts th { font-weight: 600; padding-left: 0 }
