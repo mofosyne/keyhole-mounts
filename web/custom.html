@@ -1,0 +1,23 @@
+<h1>Make your own</h1>
+<p>For anything not in the list. Get the file you need, open it in <a href="https://openscad.org/">OpenSCAD</a>, type in your sizes, then render and export an STL.
+Each file works on its own.</p>
+<ul class="cards">
+<li><img class="thumb" src="row_mount.png" alt=""><h2>Row mount</h2><p>One or two keyholes side by side. Hang it and let it drop. One strip per keyhole.</p><a href="row_mount.scad" download>Download row_mount.scad</a></li>
+<li><img class="thumb" src="ring_mount.png" alt=""><h2>Ring mount</h2><p>Keyholes in a circle. Push it on and twist. One strip through the middle.</p><a href="ring_mount.scad" download>Download ring_mount.scad</a></li>
+<li><img class="thumb" src="fit_test.png" alt=""><h2>Fit test</h2><p>One post on a small pad. Print this before a full mount.</p><a href="fit_test.scad" download>Download fit_test.scad</a></li>
+<li><img class="thumb" src="drill_guide.png" alt=""><h2>Drill guide</h2><p>Marks where the holes go, for hanging on ordinary screws.</p><a href="drill_guide.scad" download>Download drill_guide.scad</a></li>
+</ul>
+<h2>What to measure</h2>
+<div class="wrap"><table class="facts">
+<tr><th>spacing</th><td>Row: distance between the two keyhole centres</td></tr>
+<tr><th>ring_d</th><td>Ring: diameter of the circle through the keyhole centres</td></tr>
+<tr><th>hole_d</th><td>Diameter of the round opening</td></tr>
+<tr><th>slot_w</th><td>Width of the narrow slot</td></tr>
+<tr><th>wall_t</th><td>Thickness of the wall the keyhole is cut in</td></tr>
+<tr><th>standoff</th><td>Room behind it for cables. Keep it small, since distance from the wall adds to the pull on the strips</td></tr>
+</table></div>
+<h2>Only know the screw?</h2>
+<p>There is no keyhole standard, but these are typical. Measure if you can.</p>
+<table class="facts"><tr><th>Screw</th><th>hole_d</th><th>slot_w</th></tr>
+@SCREWS@</table>
+<p>Got it working? <a href="contribute.html">Add it to the list</a> so the next person does not have to measure.</p>

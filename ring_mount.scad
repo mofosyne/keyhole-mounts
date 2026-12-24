@@ -35,9 +35,11 @@ head_gap = 0.5;
 wall_gap = 0.5;
 // Longest neck to use (a longer neck is stronger)
 neck_max = 6;
-// Flare at the foot of each post. The object sits about this far off the plate
+// Height of the spine that stiffens the plate. The object rests on it, and each post flares to the same height
 foot = 1;
-plate_t = 1.5;
+// Width of the top of the spine
+spine_w = 3;
+plate_t = 1;
 // Width of the arms
 arm_w = 14;
 // Plate showing around the strip
@@ -68,6 +70,12 @@ module outline() {
 difference() {
     linear_extrude(plate_t) outline();
     translate([0, pad_y]) strip_marks(strip_w, strip_l, tab_out);
+}
+// spine: down the pad and out along each arm, so the object rests evenly
+spine_l = (ring_d + arm_w) / 2 - 1;
+translate([0, 0, plate_t - 0.01]) {
+    translate([0, pad_y + pad_h / 2, 0]) spine(spine_w, pad_h - 2, foot + 0.01);
+    for (a = turns) rotate(a) translate([0, spine_l / 2 - foot, 0]) spine(spine_w, spine_l + 2 * foot, foot + 0.01);
 }
 // the slots run around the ring, so the posts are turned to match
 for (a = turns) rotate(a) translate([0, ring_d / 2, plate_t - 0.01]) rotate(90)

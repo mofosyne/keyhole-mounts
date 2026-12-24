@@ -18,7 +18,7 @@ function start() {
   camera.add(light)
   scene.add(camera, new THREE.HemisphereLight(0xffffff, 0x888899, 1.5))
 
-  const mesh = new THREE.Mesh(undefined, new THREE.MeshStandardMaterial({ color: 0xe0762f, flatShading: true }))
+  const mesh = new THREE.Mesh(undefined, new THREE.MeshStandardMaterial({ color: 0x3e999f, flatShading: true }))
   scene.add(mesh)
 
   const controls = new OrbitControls(camera, renderer.domElement)

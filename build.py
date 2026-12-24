@@ -113,6 +113,12 @@ def make(what, model, p, **sizes):
     subprocess.run([OPENSCAD, "-o", str(scad.with_suffix(".stl")), str(scad)], check=True)
 
 
+def thumbnail(scad):
+    """A small picture beside a .scad. OpenSCAD needs a display for this, so give it a virtual one"""
+    subprocess.run(["xvfb-run", "-a", OPENSCAD, "-o", str(scad.with_suffix(".png")), "--render", "--imgsize=480,360",
+                    "--camera=0,0,0,50,0,25,0", "--autocenter", "--viewall", "--colorscheme=Tomorrow", str(scad)], check=True)
+
+
 def make_all(p):
     keyhole = {k: p[k] for k in ("hole_d", "slot_w", "wall_t")} | {"standoff": p["standoff"] or 0}
     if p["ring_d"]:
@@ -188,10 +194,15 @@ def anchors(links, describe=False):
     return ("<br>" if describe else ", ").join(out)
 
 
-def page(title, body, up=""):
+MENU = (("./", "Browse"), ("custom.html", "Make your own"), ("contribute.html", "Contribute"))
+
+
+def page(title, body, here, up=""):
+    menu = "".join(f'<a href="{up}{href}"{" aria-current=page" if href == here else ""}>{name}</a>' for href, name in MENU)
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(title)}</title><link rel="stylesheet" href="{up}style.css"></head><body>
+<nav><b>keyhole-mounts</b>{menu}<a href="{REPO}">GitHub</a></nav>
 {body}</body></html>
 """
 
@@ -202,33 +213,30 @@ def index(products):
         css, label = status(p)
         what = "3D print" if p["kind"] == "print" else "Product"
         where = f": {anchors(p['link'])}" if p["link"] else ""
-        rows += f"""<tr data-maker="{html.escape(p.get("maker", ""))}"><td><a href="products/{p["id"]}/"><b>{html.escape(p["name"])}</b></a><small>{what}{where}</small></td>
+        rows += f"""<tr data-maker="{html.escape(p.get("maker", ""))}"><td><a href="products/{p["id"]}/"><img class="thumb" loading="lazy" alt="" src="products/{p["id"]}/{p["id"]}-mount.png"></a></td>
+<td><a href="products/{p["id"]}/"><b>{html.escape(p["name"])}</b></a><small>{what}{where}</small></td>
 <td>{arrangement(p)}</td>
 <td><span class="tag {css}">{label}</span></td>
 <td><a href="products/{p["id"]}/">3D preview and downloads</a></td></tr>
 """
     names = sorted({p["maker"] for p in products if "maker" in p}, key=str.lower)
     makers = "".join(f"<option>{html.escape(m)}</option>" for m in names)
-    return page("keyhole-mounts", f"""<h1>keyhole-mounts</h1>
-<p>Wall mounts for anything with keyhole slots. Hang it on adhesive strips, or use a drill guide for screws.</p>
-<p><b>Not listed?</b> Open one of these in OpenSCAD and type in your sizes:</p>
-<ul><li><a href="row_mount.scad" download>Row mount</a>: one or two keyholes side by side. Hang and drop.</li>
-<li><a href="ring_mount.scad" download>Ring mount</a>: keyholes in a circle. Push on and twist.</li>
-<li><a href="fit_test.scad" download>Fit test</a>: one post, to try before a full mount.</li>
-<li><a href="drill_guide.scad" download>Drill guide</a>: marks where screws go.</li></ul>
+    return page("keyhole-mounts", f"""<h1>Ready-made mounts</h1>
+<p>Wall mounts for things with keyhole slots. Hang them on adhesive strips, or use a drill guide for screws.
+Not listed? <a href="custom.html">Make your own</a>.</p>
 <p><b>Measure your own unit first.</b> Most sizes come from manuals, and makers change the spacing between
 hardware versions of the same model. Nothing here is load tested, and power boards should not hang on adhesive strips.</p>
-<p><a href="contribute.html">Add a product or report a fit</a> · <a href="{REPO}">GitHub repo</a> · <a href="keyhole-mounts.rec">All data (recfile)</a></p>
 <p class="find"><label>Find a product<br><input id="q" type="search" autocomplete="off"></label>
 <label>Maker<br><select id="maker" autocomplete="off"><option value="">All makers</option>{makers}</select></label></p>
-<div class="wrap"><table><thead><tr><th>Hangs</th><th>Keyholes</th><th>Status</th><th>Files</th></tr></thead><tbody>
+<div class="wrap"><table><thead><tr><th>Mount</th><th>Hangs</th><th>Keyholes</th><th>Status</th><th>Files</th></tr></thead><tbody>
 {rows}</tbody></table></div>
 <script>
 const search = document.querySelector("#q"), maker = document.querySelector("#maker")
 search.oninput = maker.oninput = () => document.querySelectorAll("tbody tr").forEach(tr => tr.hidden =
   !tr.textContent.toLowerCase().includes(search.value.trim().toLowerCase()) || (maker.value && tr.dataset.maker !== maker.value))
 </script>
-""")
+<p><a href="keyhole-mounts.rec">All data as a recfile</a></p>
+""", here="./")
 
 
 def product_page(p):
@@ -264,8 +272,7 @@ def product_page(p):
         + "".join(f"<small>{e(k.replace('_', ' '))}: {e(c[k])}</small>"
                   for k in ("by", "hw_version", "settings", "printer", "material", "notes") if k in c) + "</li>\n"
         for c in p["reports"])
-    return page(f"{p['name']} - keyhole-mounts", f"""<p><a href="../../">All products</a> · <a href="{REPO}">GitHub repo</a></p>
-<h1>{e(p["name"])}</h1>
+    return page(f"{p['name']} - keyhole-mounts", f"""<h1>{e(p["name"])}</h1>
 <p><span class="tag {css}">{label}</span></p>
 <p>{e(p.get("notes", ""))}</p>
 <div class="view"><div id="view" data-src="{p["id"]}-mount.stl"></div>
@@ -283,7 +290,7 @@ def product_page(p):
 <p><a href="../../contribute.html?product={p["id"]}">Report whether it fits</a></p>
 <script type="importmap">{{"imports": {{"three": "{THREE}/build/three.module.js", "three/addons/": "{THREE}/examples/jsm/"}}}}</script>
 <script type="module" src="../../viewer.js"></script>
-""", up="../../")
+""", here="", up="../../")
 
 
 def site(products):
@@ -291,17 +298,23 @@ def site(products):
     for p in products:
         folder(p).mkdir(parents=True)
         make_all(p)
+        thumbnail(folder(p) / f"{p['id']}-mount.scad")
         (folder(p) / "index.html").write_text(product_page(p), encoding="utf-8")
         (folder(p) / f"{p['id']}-paper.html").write_text(paper_guide(p), encoding="utf-8")
     options = "".join(f'<option value="{p["id"]}">{html.escape(p["name"])}</option>' for p in products)
-    contribute = (ROOT / "web" / "contribute.html").read_text(encoding="utf-8")
-    (SITE / "contribute.html").write_text(contribute.replace("@REPO@", REPO).replace("@OPTIONS@", options), encoding="utf-8")
+    screws = "".join(f"<tr><td>{name}</td><td>{hole:g}</td><td>{slot:g}</td></tr>\n" for name, (hole, slot) in SCREWS.items())
+    for name, title in (("custom", "Make your own"), ("contribute", "Contribute")):
+        body = (ROOT / "web" / f"{name}.html").read_text(encoding="utf-8")
+        for mark, value in (("@REPO@", REPO), ("@OPTIONS@", options), ("@SCREWS@", screws)):
+            body = body.replace(mark, value)
+        (SITE / f"{name}.html").write_text(page(f"{title} - keyhole-mounts", body, here=f"{name}.html"), encoding="utf-8")
     (SITE / "index.html").write_text(index(products), encoding="utf-8")
     (SITE / "keyhole-mounts.rec").write_text(all_records(), encoding="utf-8")
     shutil.copy(ROOT / "web" / "style.css", SITE)
     shutil.copy(ROOT / "web" / "viewer.js", SITE)
     for model in MODELS:
         (SITE / f"{model}.scad").write_text(standalone(model), encoding="utf-8")
+        thumbnail(SITE / f"{model}.scad")
 
 
 def main():

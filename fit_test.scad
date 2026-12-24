@@ -24,11 +24,12 @@ head_gap = 0.5;
 wall_gap = 0.5;
 // Longest neck to use (a longer neck is stronger)
 neck_max = 6;
-// Flare at the foot of the post
+// Height of the spine the object rests on, and of the flare at the foot of the post
 foot = 1;
 
 /* [Hidden] */
 $fn = 64;
 
-linear_extrude(1.5) rrect(20, 20, 3);
-translate([0, 0, 1.49]) post(hole_d, slot_w, wall_t, standoff, neck_max, neck_gap, head_gap, wall_gap, foot);
+linear_extrude(1) rrect(20, 20, 3);
+translate([0, 0, 0.99]) for (a = [0, 90]) rotate(a) spine(3, 18, foot + 0.01);
+translate([0, 0, 0.99]) post(hole_d, slot_w, wall_t, standoff, neck_max, neck_gap, head_gap, wall_gap, foot);

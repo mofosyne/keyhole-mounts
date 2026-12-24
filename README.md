@@ -91,7 +91,7 @@ The `.scad` files know nothing about products. `build.py` fills in the sizes and
 
 GitHub Actions checks and builds every push and pull request, and publishes `main` to GitHub Pages. Mount STLs are only offered for products that have been measured or tested. The rest get a preview and a filled-in `.scad`.
 
-To build it yourself, install OpenSCAD and recutils, then run `python3 build.py site`.
+To build it yourself, install OpenSCAD, recutils and xvfb, then run `python3 build.py site`.
 
 ## Credits
 

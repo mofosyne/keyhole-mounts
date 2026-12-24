@@ -41,6 +41,15 @@ module stretch(length) {
     hull() for (s = [-1, 1]) translate([0, s * length / 2]) children();
 }
 
+// Stiffening rib along y, centred. Flat on top for the object to rest on, with 45 degree sides
+// so there is no sharp inside corner to crack at. w is the width on top
+module spine(w, l, h) {
+    hull() {
+        translate([-w / 2 - h, -l / 2, 0]) cube([w + 2 * h, l, 0.01]);
+        translate([-w / 2, -l / 2 + h, 0]) cube([w, l - 2 * h, h]);
+    }
+}
+
 // Rectangle with rounded corners, centred
 module rrect(w, h, r) {
     offset(r) square([w - 2 * r, h - 2 * r], center = true);
@@ -54,7 +63,7 @@ module strip(strip_w, strip_l, tab_out, grow = 0) {
 
 // Small marks to cut into the plate at the strip's top corners and the edge of the plate
 module strip_marks(strip_w, strip_l, tab_out) {
-    translate([0, 0, -0.01]) linear_extrude(0.41) intersection() {
+    translate([0, 0, -0.01]) linear_extrude(0.31) intersection() {
         difference() {
             strip(strip_w, strip_l, tab_out, grow = 1.1);
             strip(strip_w, strip_l, tab_out, grow = 0.3);
