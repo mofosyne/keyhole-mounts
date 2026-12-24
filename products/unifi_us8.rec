@@ -5,5 +5,5 @@ spacing: 73.5
 screw: M3
 wall_t: 2.5
 basis: manual
-size_source: https://dl.ubnt.com/guides/UniFi_Switch/US-8-60W_QSG.pdf
+size_source: https://dl.ubnt.com/guides/UniFi_Switch/US-8-60W_QSG.pdf | US-8-60W quick start guide
 notes: Screw size is a guess

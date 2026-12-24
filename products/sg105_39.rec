@@ -5,5 +5,5 @@ spacing: 39
 screw: M3.5
 wall_t: 1.5
 basis: manual
-size_source: https://static.tp-link.com/upload/manual/2023/202306/20230626/7106510299_TL-SG108(UN)9.0_IG.pdf
+size_source: https://static.tp-link.com/upload/manual/2023/202306/20230626/7106510299_TL-SG108(UN)9.0_IG.pdf | TL-SG108 V9 installation guide
 notes: Later hardware versions

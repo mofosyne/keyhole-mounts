@@ -154,9 +154,18 @@ def status(p):
             ("manual", "From the manual, not tried"))
 
 
-def anchors(urls):
-    """Links labelled by site, such as printables.com"""
-    return ", ".join(f'<a href="{html.escape(u)}">{html.escape(urlparse(u).netloc.removeprefix("www."))}</a>' for u in urls)
+def parse_link(text):
+    """URL | name | description, where the last two are optional"""
+    url, name, about = (*[part.strip() for part in text.split("|")], "", "")[:3]
+    return url, name or urlparse(url).netloc.removeprefix("www."), about
+
+
+def anchors(links, describe=False):
+    out = []
+    for url, name, about in map(parse_link, links):
+        note = f"<small>{html.escape(about)}</small>" if describe and about else ""
+        out.append(f'<a href="{html.escape(url)}">{html.escape(name)}</a>{note}')
+    return ("<br>" if describe else ", ").join(out)
 
 
 def page(title, body, up=""):
@@ -211,9 +220,9 @@ def product_page(p):
     if p["standoff"]:
         facts.append(("Held off the plate by", size("standoff")))
     if p["link"]:
-        facts.append(("Get the 3D print" if p["kind"] == "print" else "Product page", anchors(p["link"])))
+        facts.append(("Get the 3D print" if p["kind"] == "print" else "Product page", anchors(p["link"], describe=True)))
     if p["size_source"]:
-        facts.append(("Sizes from", anchors(p["size_source"])))
+        facts.append(("Sizes from", anchors(p["size_source"], describe=True)))
     table = "".join(f"<tr><th>{k}</th><td>{v}</td></tr>\n" for k, v in facts)
 
     if has_mount_stl(p):

@@ -4,5 +4,5 @@ kind: product
 spacing: 161.85
 screw: M3.5
 basis: manual
-size_source: https://www.tp-link.com/us/document/121225/
+size_source: https://www.tp-link.com/us/document/121225/ | TP-Link installation guide
 notes: Manual is unclear on how far the screw sticks out
