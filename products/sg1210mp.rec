@@ -1,9 +1,9 @@
 id: sg1210mp
 product: TP-Link TL-SG1210MP
 kind: product
-link: https://www.tp-link.com/ae/business-networking/soho-switch-poe/tl-sg1210mp/
+link: https://www.tp-link.com/ae/business-networking/soho-switch-poe/tl-sg1210mp/ | TP-Link product page
 spacing: 150
 screw: M3.5
 wall_t: 1.5
 basis: manual
-size_source: https://static.tp-link.com/upload/manual/2024/202405/20240531/Wall-Mounting%20Guide_20240530.pdf
+size_source: https://static.tp-link.com/upload/manual/2024/202405/20240531/Wall-Mounting%20Guide_20240530.pdf | TP-Link wall mounting guide | Table of spacings for many switches

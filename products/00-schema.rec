@@ -4,6 +4,10 @@
 # link:     product page, or where to download the 3D print. Repeat the line if
 #           it is on more than one site
 # size_source: where the sizes came from, such as the manual. Can repeat too
+#
+# Links are written: URL | name | description
+# Name and description are optional. Without a name, the site name is shown.
+#
 # Keyholes in a row (hang and drop): give spacing, centre to centre.
 # Keyholes in a ring (push on and twist): give ring_d, the diameter of the circle
 # through the keyhole centres, and posts, how many there are.
@@ -29,4 +33,4 @@
 %type: screw regexp /^M(3|3[.]5|4|5)$/
 %type: basis enum manual measured
 %type: kind enum product print
-%type: link,size_source regexp |^https://[^ ]+$|
+%type: link,size_source regexp @^https://[^ |]+( [|] [^|]+)?( [|] [^|]+)?$@

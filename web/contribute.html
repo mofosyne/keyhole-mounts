@@ -29,7 +29,7 @@ sign in, choose <b>Propose new file</b>, then <b>Create pull request</b>. GitHub
 <label>Product and version <input name="product" required placeholder="Maker Model (hardware version)"></label>
 <label>What is it? <select name="kind"><option value="product">Something you buy</option><option value="print">Something you 3D print</option></select></label>
 <label>Product page, or where to get the 3D print <textarea name="link" rows="2" placeholder="https://"></textarea>
-<small>One link per line if it is on more than one site.</small></label>
+<small>One per line. You can add a name and description: https://example.com | Name | Description</small></label>
 <label>Two keyholes side by side: spacing, centre to centre (mm) <input name="spacing" type="number" step="any" min="20" max="250"></label>
 <label>Or keyholes in a ring, for things that twist on: diameter of the circle through their centres (mm) <input name="ring_d" type="number" step="any" min="20" max="130"></label>
 <label>How many in the ring? <input name="posts" type="number" min="2" max="6"></label>
@@ -42,7 +42,7 @@ sign in, choose <b>Propose new file</b>, then <b>Create pull request</b>. GitHub
 <label>Room needed behind it for cables (mm) <input name="standoff" type="number" step="any" min="0"></label>
 <label>Where are the sizes from? <select name="basis"><option value="measured">I measured the real thing</option><option value="manual">The manual</option></select></label>
 <label>Where did you find the spacing? <textarea name="size_source" rows="2" placeholder="https://"></textarea>
-<small>Link to the manual or a photo, one per line. Needed if the sizes are from a manual.</small></label>
+<small>Link to the manual or a photo, written the same way. Needed if the sizes are from a manual.</small></label>
 <label>Notes <textarea name="notes" rows="3"></textarea></label>
 <button>Open pull request on GitHub</button>
 <pre></pre>
@@ -55,7 +55,7 @@ const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, 
 
 // Recfile: one "name: value" per line, continuation lines start with "+ "
 // Fields with one link per line repeat the name instead
-const lines = s => s.split("\n").map(l => l.trim()).filter(Boolean)
+const lines = s => s.split("\n").map(l => l.split("|").map(part => part.trim()).filter(Boolean).join(" | ")).filter(Boolean)
 const toRec = fields => fields.filter(([, v]) => v)
   .map(([k, v]) => `${k}: ${v.replace(/\r?\n/g, "\n+ ")}\n`).join("")
 

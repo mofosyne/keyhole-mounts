@@ -51,11 +51,11 @@ The fields are explained in [`products/00-schema.rec`](products/00-schema.rec) a
 id: trmnl_boklu
 product: TRMNL 7.5 case by boklu
 kind: print
-link: https://www.printables.com/model/1845014-slim-wall-mounted-framehousing-for-the-seeed-trmnl
+link: https://www.printables.com/model/1845014-slim-wall-mounted-framehousing-for-the-seeed-trmnl | Printables | STEP, STL and 3MF files
 spacing: 125
 ```
 
-`link` and `size_source` can repeat, for 3D prints that are on several sites or sizes that came from several places.
+Links are written `URL | name | description`, and the last two are optional. `link` and `size_source` can repeat, for 3D prints that are on several sites or sizes that came from several places.
 
 To query it all at once:
 

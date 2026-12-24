@@ -5,5 +5,5 @@ spacing: 100
 screw: M3
 wall_t: 2.5
 basis: manual
-size_source: https://www.manualslib.com/manual/2254503/Ubiquiti-Edgerouter-4.html?page=9
+size_source: https://www.manualslib.com/manual/2254503/Ubiquiti-Edgerouter-4.html?page=9 | Quick start manual on ManualsLib
 notes: Screw size is a guess
