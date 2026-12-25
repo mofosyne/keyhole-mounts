@@ -2,6 +2,7 @@ id: tp_link_archer_ax1300
 maker: TP-Link
 product: Archer AX1300
 kind: product
+category: network
 spacing: 161.85
 screw: M3.5
 maker_screw: At least 9.7 mm long, drawn with a rounded head

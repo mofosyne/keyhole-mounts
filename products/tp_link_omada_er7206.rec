@@ -2,6 +2,7 @@ id: tp_link_omada_er7206
 maker: TP-Link
 product: Omada ER7206
 kind: product
+category: network
 spacing: 150
 screw: M3.5
 maker_screw: No. 4, 5 or 6, at least 7 mm long

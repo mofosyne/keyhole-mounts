@@ -1,0 +1,17 @@
+id: dewalt_dcb115
+maker: DeWalt
+product: DCB112, DCB115 and DCB1104 chargers
+kind: product
+category: tool_charger
+hang: screws
+spacing: 114
+screw: M4
+maker_screw: Drywall screws, at least 25.4 mm long, into wood
+head_min: 7
+head_max: 9
+screw_out: 5.5
+basis: manual
+checked: 2026-12-25
+size_source: https://www.toolservicenet.com/i/DEWALT/GLOBALBOM/QU/DWST82826/0/Instruction_Manual/EN/DWST82826_MANUAL2.pdf | DeWalt DWST82821 rail mount manual | Gives the keyhole span of each charger, here 4.5 inches
+size_source: https://pdf.lowes.com/productdocuments/3c6536b7-0b5a-4b46-ac32-fc6c0d5e1c41/16712088.pdf | DCB107 and DCB115 manual | For the screws
+notes: Heavy once a battery is in it, so use screws. The screw details are from the DCB115 manual, and we have not seen the ones for the other two. The manual does not say that the keyholes are level, so check yours

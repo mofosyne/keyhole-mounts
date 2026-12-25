@@ -1,6 +1,7 @@
 id: fake_security_camera_95mm
 product: Fake security camera with 95 mm round base
 kind: product
+category: camera
 posts: 3
 ring_d: 71
 hole_d: 8

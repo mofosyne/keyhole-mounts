@@ -2,6 +2,7 @@ id: linksys_ea6900
 maker: Linksys
 product: EA6900
 kind: product
+category: network
 spacing: 82
 screw: M3.5
 screw_out: 3

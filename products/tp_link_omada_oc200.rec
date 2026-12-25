@@ -2,6 +2,7 @@ id: tp_link_omada_oc200
 maker: TP-Link
 product: Omada OC200
 kind: product
+category: network
 spacing: 52
 screw: M3.5
 maker_screw: No. 4, 5 or 6, at least 7 mm long

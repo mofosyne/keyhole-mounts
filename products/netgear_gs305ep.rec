@@ -2,6 +2,7 @@ id: netgear_gs305ep
 maker: NETGEAR
 product: GS305EP and GS305EPP
 kind: product
+category: network
 spacing: 75
 screw: M3
 maker_screw: Supplied, "6.5 mm in diameter, 16 mm in length"

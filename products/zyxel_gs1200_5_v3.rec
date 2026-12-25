@@ -2,6 +2,7 @@ id: zyxel_gs1200_5_v3
 maker: Zyxel
 product: GS1200-5 (V3)
 kind: product
+category: network
 spacing: 60
 screw: M3
 maker_screw: Tapping screw, 3 x 25 mm

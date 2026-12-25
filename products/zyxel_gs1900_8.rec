@@ -2,6 +2,7 @@ id: zyxel_gs1900_8
 maker: Zyxel
 product: GS1900-8
 kind: product
+category: network
 spacing: 176
 screw: M3.5
 head_min: 6

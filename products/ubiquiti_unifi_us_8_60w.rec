@@ -2,6 +2,7 @@ id: ubiquiti_unifi_us_8_60w
 maker: Ubiquiti
 product: UniFi US-8-60W
 kind: product
+category: network
 spacing: 73.5
 screw: M3
 wall_t: 2.5

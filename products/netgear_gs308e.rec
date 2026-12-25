@@ -2,6 +2,7 @@ id: netgear_gs308e
 maker: NETGEAR
 product: GS308E
 kind: product
+category: network
 link: https://www.netgear.com/au/business/wired/switches/easy-smart/gs308e/ | NETGEAR product page
 spacing: 75
 screw: M3

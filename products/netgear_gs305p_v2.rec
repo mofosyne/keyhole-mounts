@@ -2,6 +2,7 @@ id: netgear_gs305p_v2
 maker: NETGEAR
 product: GS305P (V2) and GS305PP
 kind: product
+category: network
 spacing: 38.9
 screw: M4
 maker_screw: Supplied, "4.2 mm in diameter, 25 mm in length"

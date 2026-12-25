@@ -2,6 +2,7 @@ id: netgear_gs308ep
 maker: NETGEAR
 product: GS308EP and GS308EPP
 kind: product
+category: network
 spacing: 75
 screw: M3
 maker_screw: Supplied, "6.5 mm in diameter, 16 mm in length"

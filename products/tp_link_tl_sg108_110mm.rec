@@ -2,6 +2,7 @@ id: tp_link_tl_sg108_110mm
 maker: TP-Link
 product: TL-SG108 (110 mm version)
 kind: product
+category: network
 spacing: 110
 screw: M3.5
 wall_t: 1.5

@@ -2,6 +2,7 @@ id: netgear_wax204
 maker: NETGEAR
 product: WAX204
 kind: product
+category: network
 spacing: 105
 screw: M3
 maker_screw: M3, 20 mm long

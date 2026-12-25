@@ -2,6 +2,7 @@ id: tp_link_omada_er605w
 maker: TP-Link
 product: Omada ER605W
 kind: product
+category: network
 spacing: 161.85
 screw: M3.5
 maker_screw: No. 4, 6 or 8, at least 9.7 mm long

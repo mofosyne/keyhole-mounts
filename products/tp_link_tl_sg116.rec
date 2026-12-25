@@ -2,6 +2,7 @@ id: tp_link_tl_sg116
 maker: TP-Link
 product: TL-SG116
 kind: product
+category: network
 spacing: 200
 screw: M3.5
 maker_screw: No. 4, 5 or 6, at least 8.5 mm long

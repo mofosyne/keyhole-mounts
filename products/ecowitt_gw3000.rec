@@ -2,6 +2,7 @@ id: ecowitt_gw3000
 maker: Ecowitt
 product: GW3000
 kind: product
+category: weather
 spacing: 40
 screw: M3
 hole_d: 6.7

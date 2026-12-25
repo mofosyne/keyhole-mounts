@@ -2,6 +2,7 @@ id: ubiquiti_edgerouter_lite
 maker: Ubiquiti
 product: EdgeRouter Lite
 kind: product
+category: network
 spacing: 100
 screw: M3
 maker_screw: Supplied, M2.9 x 20 mm

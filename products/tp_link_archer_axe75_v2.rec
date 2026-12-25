@@ -2,6 +2,7 @@ id: tp_link_archer_axe75_v2
 maker: TP-Link
 product: Archer AXE75 v2
 kind: product
+category: network
 spacing: 143.9
 screw: M3.5
 maker_screw: At least 11 mm long, drawn with a rounded head

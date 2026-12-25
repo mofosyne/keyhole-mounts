@@ -2,6 +2,7 @@ id: tp_link_archer_be670
 maker: TP-Link
 product: Archer BE670
 kind: product
+category: network
 spacing: 160
 screw: M3.5
 maker_screw: At least 16 mm long, drawn with a rounded head

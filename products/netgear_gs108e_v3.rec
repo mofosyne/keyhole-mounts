@@ -2,6 +2,7 @@ id: netgear_gs108e_v3
 maker: NETGEAR
 product: GS108E (V3)
 kind: product
+category: network
 spacing: 80
 screw: M3
 maker_screw: Supplied, "6.5 mm in diameter"

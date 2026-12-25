@@ -1,0 +1,16 @@
+id: rain_bird_isa_300
+maker: Rain Bird
+product: ISA 300 and ISA 400 series sprinkler timers
+kind: product
+category: garden
+hang: screws
+spacing: 120
+screw: M5
+maker_screw: No. 10, 32 mm long
+shaft_min: 4.8
+shaft_max: 4.8
+screw_out: 3.2
+basis: manual
+checked: 2026-12-25
+size_source: https://www.rainbird.com/sites/default/files/media/documents/2017-06/man_ISAseries.pdf | ISA series manual
+notes: Has wires pulling on it and the manual asks for thick screws, so use screws. It also has a hole at the bottom for a third one. The manual does not say that the keyholes are level, so check yours

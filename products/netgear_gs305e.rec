@@ -2,6 +2,7 @@ id: netgear_gs305e
 maker: NETGEAR
 product: GS305E
 kind: product
+category: network
 spacing: 46
 screw: M3
 maker_screw: Supplied, "6.5 mm in diameter, 16 mm in length"

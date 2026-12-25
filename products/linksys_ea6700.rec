@@ -2,6 +2,7 @@ id: linksys_ea6700
 maker: Linksys
 product: EA6700
 kind: product
+category: network
 spacing: 82
 screw: M3.5
 head_min: 7

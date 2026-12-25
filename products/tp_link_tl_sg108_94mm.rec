@@ -2,6 +2,7 @@ id: tp_link_tl_sg108_94mm
 maker: TP-Link
 product: TL-SG108 (94 mm version)
 kind: product
+category: network
 spacing: 94
 screw: M3.5
 maker_screw: No. 4, 5, 6 or 8, at least 8.5 mm long

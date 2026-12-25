@@ -2,6 +2,7 @@ id: davis_vantage_vue_console
 maker: Davis
 product: Vantage Vue console
 kind: product
+category: weather
 link: https://davisinstruments.com/product/vantage-vue-wireless-console-receiver | Davis product page
 spacing: 125
 screw: M3.5

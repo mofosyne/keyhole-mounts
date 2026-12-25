@@ -14,6 +14,8 @@ SITE = ROOT / "site"
 REPO = "https://github.com/mofosyne/keyhole-mounts"
 THREE = "https://cdn.jsdelivr.net/npm/three@0.188.0"
 OPENSCAD = os.environ.get("OPENSCAD", "openscad")
+CATEGORIES = {"camera": "Cameras", "clock": "Clocks", "display": "Displays", "doorbell": "Doorbells", "garden": "Garden", "network": "Network and smart home",
+              "tool_charger": "Tool chargers", "weather": "Weather stations", "other": "Other"}
 LISTS = ("link", "size_source")   # fields that can repeat
 SCREWS = {   # typical round opening and slot width: about 1 mm over a pan head, 0.5 mm over the thread
     "M3": (6.5, 3.5),
@@ -92,6 +94,8 @@ def load():
         if p["wall_t"] is None and p["screw_out"]:
             p["wall_t"] = p["screw_out"] - THIN_HEAD   # any thicker and the maker's screw would not hook on
             p["guessed"].append("wall_t")
+        p["screws_only"] = p.get("hang") == "screws"
+        p["main"] = "guide" if p["screws_only"] else "mount"   # the part that pictures show first
         p["reports"], p["position"] = [], None
         products[p["id"]] = p
     for path in files("confirmations")[1:]:
@@ -162,6 +166,9 @@ def has_outline(p):
 
 
 def make_all(p):
+    make("guide", "drill_guide", p, posts=p["posts"], ring_d=p["ring_d"] or p["spacing"])
+    if p["screws_only"]:
+        return
     keyhole = {k: p[k] for k in ("hole_d", "slot_w", "wall_t")} | {"max_depth": p["max_depth"] or 0, "max_head_t": p["head_t"] or 0, "min_head_w": narrowest(p), "standoff": p["standoff"] or 0}
     if p["ring_d"]:
         make("mount", "ring_mount", p, posts=p["posts"], ring_d=p["ring_d"], **keyhole)
@@ -171,7 +178,6 @@ def make_all(p):
     if has_outline(p):
         make("outline", "outline", p, spacing=p["spacing"], hole_d=p["hole_d"], slot_w=p["slot_w"],
              body_w=p["body_w"], body_h=p["body_h"], body_r=p["body_r"] or 0, slot_top=p["slot_top"])
-    make("guide", "drill_guide", p, posts=p["posts"], ring_d=p["ring_d"] or p["spacing"])
 
 
 def recommended():
@@ -358,8 +364,8 @@ def drawings(p):
     neck_l = min(6 * k, 2 * math.sqrt(((hole / 2 - 0.5) * k) ** 2 - neck * neck))
     end = y - length * k
     close = (keyhole(x, y, hole * k, slot * k, length * k)
-             + f'<circle class="faint" cx="{x}" cy="{y:.1f}" r="{head:.1f}"/>'
-             + f'<rect class="post" x="{x - neck:.1f}" y="{end:.1f}" width="{2 * neck:.1f}" height="{neck_l:.1f}" rx="{neck:.1f}"/>'
+             + ("" if p["screws_only"] else f'<circle class="faint" cx="{x}" cy="{y:.1f}" r="{head:.1f}"/>'
+                f'<rect class="post" x="{x - neck:.1f}" y="{end:.1f}" width="{2 * neck:.1f}" height="{neck_l:.1f}" rx="{neck:.1f}"/>')
              + across(x - slot / 2 * k, x + slot / 2 * k, 32, f"slot {label['slot_w']} wide")
              + across(x - hole / 2 * k, x + hole / 2 * k, y + hole / 2 * k + 32, f"opening {label['hole_d']}"))
     edge = x + hole / 2 * k
@@ -387,14 +393,17 @@ def drawings(p):
         notes.append("The thick red line is the first thing inside that our post could hit, so the post must be shorter than that.")
     if p["guessed"]:
         notes.append("“About” sizes are worked out from the screw, not measured.")
-    elif p["clear"]:
+    elif p["clear"] and not p["screws_only"]:
         notes.append("The orange line is how far the maker's own screw reaches, so it is clear up to there.")
     if not p["slot_len"]:
         notes.append("Slot length is not known, so it is only a sketch.")
+    side = "" if p["screws_only"] else f"<figure>{side_view(p)}<figcaption>Our post (teal), from the side</figcaption></figure>"
+    if p["screws_only"]:
+        notes[0] = "Sizes in mm, seen from the back as it hangs."
     return f"""<div class="drawings">
 <figure><svg viewBox="0 0 350 {height:.0f}" role="img" aria-label="Where the keyholes are">{where}</svg><figcaption>Where the keyholes are</figcaption></figure>
 <figure><svg class="close" viewBox="0 0 295 {tall:.0f}" role="img" aria-label="One keyhole close up">{close}</svg><figcaption>One keyhole, close up</figcaption></figure>
-<figure>{side_view(p)}<figcaption>Our post (teal), from the side</figcaption></figure>
+{side}
 </div>
 <p><small>{" ".join(notes)}</small></p>"""
 
@@ -499,27 +508,30 @@ def index(products):
         css, label = status(p)
         what = "3D print" if p["kind"] == "print" else "Product"
         where = f": {anchors(p['link'])}" if p["link"] else ""
-        rows += f"""<tr data-maker="{html.escape(p.get("maker", ""))}"><td><a href="products/{p["id"]}/"><img class="thumb" loading="lazy" alt="" src="products/{p["id"]}/{p["id"]}-mount.png"></a></td>
+        rows += f"""<tr data-maker="{html.escape(p.get("maker", ""))}" data-category="{p["category"]}"><td><a href="products/{p["id"]}/"><img class="thumb" loading="lazy" alt="" src="products/{p["id"]}/{p["id"]}-{p["main"]}.png"></a></td>
 <td><a href="products/{p["id"]}/"><b>{html.escape(p["name"])}</b></a><small>{what}{where}</small></td>
 <td>{layout_icon(p)}{arrangement(p)}</td>
-<td><span class="tag {css}">{label}</span></td>
+<td><span class="tag {css}">{label}</span>{"<small>Screws only</small>" if p["screws_only"] else ""}</td>
 <td><a href="products/{p["id"]}/">3D preview and downloads</a></td></tr>
 """
     names = sorted({p["maker"] for p in products if "maker" in p}, key=str.lower)
     makers = "".join(f"<option>{html.escape(m)}</option>" for m in names)
+    used = {p["category"] for p in products}
+    categories = "".join(f'<option value="{k}">{v}</option>' for k, v in CATEGORIES.items() if k in used)
     return page("keyhole-mounts", f"""<h1>Ready-made mounts</h1>
 <p>Wall mounts for things with keyhole slots. Hang them on adhesive strips, or use a drill guide for screws.
 Not listed? <a href="custom.html">Make your own</a>, or see <a href="alternatives.html">alternatives</a> such as Skadis hangers.</p>
 <p><b>Measure your own unit first.</b> Most sizes come from manuals, and makers change the spacing between
 hardware versions of the same model. Nothing here is load tested, and power boards should not hang on adhesive strips.</p>
 <p class="find"><label>Find a product<br><input id="q" type="search" autocomplete="off"></label>
+<label>Type of thing<br><select id="category" autocomplete="off"><option value="">Everything</option>{categories}</select></label>
 <label>Maker<br><select id="maker" autocomplete="off"><option value="">All makers</option>{makers}</select></label></p>
 <div class="wrap"><table><thead><tr><th>Mount</th><th>Hangs</th><th>Keyholes</th><th>Status</th><th>Files</th></tr></thead><tbody>
 {rows}</tbody></table></div>
 <script>
-const search = document.querySelector("#q"), maker = document.querySelector("#maker")
-search.oninput = maker.oninput = () => document.querySelectorAll("tbody tr").forEach(tr => tr.hidden =
-  !tr.textContent.toLowerCase().includes(search.value.trim().toLowerCase()) || (maker.value && tr.dataset.maker !== maker.value))
+const search = document.querySelector("#q"), maker = document.querySelector("#maker"), category = document.querySelector("#category")
+search.oninput = maker.oninput = category.oninput = () => document.querySelectorAll("tbody tr").forEach(tr => tr.hidden =
+  !tr.textContent.toLowerCase().includes(search.value.trim().toLowerCase()) || (maker.value && tr.dataset.maker !== maker.value) || (category.value && tr.dataset.category !== category.value))
 </script>
 <p><a href="screws.html">Compare the screws makers ask for</a> | <a href="spacings.html">Common spacings</a> | <a href="keyhole-mounts.rec">All data as a recfile</a></p>
 """, here="./")
@@ -611,7 +623,7 @@ def iso_screws(p):
     """The metric screws that fit, by shaft and, where we know its limits, by head"""
     if p["shaft_max"]:
         thin, fat = p["shaft_min"], p["shaft_max"]
-        fat += 0.1 if thin else -0.1   # a 2.9 mm screw is as good as M3, but "under 4 mm" rules out M4
+        fat += 0.2 if thin else -0.1   # M3 is as good as a 2.9 mm screw, and M5 as a No. 10. But "under 4 mm" rules out M4
     else:
         thin, fat, _ = likely_shaft(p)
     real = "hole_d" not in p["guessed"]
@@ -684,14 +696,15 @@ def product_page(p):
         if p[k]:
             feet = f"<small>Includes the object's {p['standoff']:g} mm feet</small>" if k == "screw_out" and p["standoff"] else ""
             facts.append((name, f"{p[k]:g} mm, from the manual{feet}"))
-    facts.append(("Our printed post's head", f"{p['slot_w'] - 0.8 + 2 * head_shape(p)[0]:.1f} mm wide, {sum(head_shape(p)):.1f} mm thick"))
+    if not p["screws_only"]:
+        facts.append(("Our printed post's head", f"{p['slot_w'] - 0.8 + 2 * head_shape(p)[0]:.1f} mm wide, {sum(head_shape(p)):.1f} mm thick"))
     if has_outline(p):
         corners = f", {p['body_r']:g} mm corners" if p["body_r"] else ""
         facts += [("Object, width x height", f"{p['body_w']:g} x {p['body_h']:g} mm{corners}"), ("Top edge to the slots", size("slot_top"))]
     if p["ring_d"] and p["body_w"]:
         facts.append(("Object", f"{p['body_w']:g} mm across"))
     facts += [("Round opening", size("hole_d")), ("Slot width", size("slot_w")), ("Wall thickness at the keyhole", "About " * ("wall_t" in p["guessed"]) + size("wall_t")),
-              ("Our printed post reaches", f"{post_depth(p):.1f} mm in from the outside" + ("" if p["wall_t"] else f", if the wall is {STAND_IN_WALL} mm")),
+              *([] if p["screws_only"] else [("Our printed post reaches", f"{post_depth(p):.1f} mm in from the outside" + ("" if p["wall_t"] else f", if the wall is {STAND_IN_WALL} mm"))]),
               ("Space inside the object", f"{p['max_depth']:g} mm from the outside before anything is hit" if p["max_depth"] else f"At least {p['clear']:g} mm, from the screw the manual asks for. Check yours" if p["clear"] else "Not known, check yours")]
     if p["slot_len"]:
         facts += [("Slot length", f"{round(p['slot_len'] - p['hole_d'] / 2, 1):g} mm past the opening, {p['slot_len']:g} mm from its middle"),
@@ -705,7 +718,11 @@ def product_page(p):
         facts.append(("Sizes from", anchors(p["size_source"], describe=True) + read))
     table = "".join(f"<tr><th>{k}</th><td>{v}</td></tr>\n" for k, v in facts)
 
-    if ready(p):
+    if p["screws_only"]:
+        main = (f'<p><a class="button" href="{p["id"]}-guide.stl" download>Download the drill guide (STL)</a></p>\n'
+                '<p class="warn"><b>Screws only.</b> This is too heavy, or pulls too hard, for adhesive strips, so we do not offer a strip mount for it.</p>')
+        rest = ""
+    elif ready(p):
         main = button(p, "mount", "mount") + "\n<p>Print the fit test below first, to check the post slides in.</p>"
         rest = (f'<li>Fit test: {others(p, "test", "3mf", "stl", "scad")}</li>\n'
                 f'<li>Mount: {others(p, "mount", "stl", "scad")}</li>')
@@ -716,7 +733,7 @@ def product_page(p):
         rest = (f'<li>Mount, with sizes filled in: {others(p, "mount", "scad")}</li>\n'
                 f'<li>Fit test: {others(p, "test", "stl", "scad")}</li>')
 
-    if not p["max_depth"]:
+    if not p["max_depth"] and not p["screws_only"]:
         known = ""
         if p["clear"]:
             known = f"The maker's own screw reaches about {p['clear']:g} mm in, so that much is clear. "
@@ -729,11 +746,11 @@ def product_page(p):
                      f"{p['head_t']:g} mm. It may still fit, as that is a recommendation and not the space inside, but nobody has checked. "
                      f"Push the fit test in gently and stop if it touches anything. Then <a href=\"../../contribute.html?product={p['id']}\">tell us what happened</a>.</p>")
     outline = outline_view = ""
-    if has_outline(p):
+    if has_outline(p) and not p["screws_only"]:
         below = MOUNT_DROP - (p["body_h"] - p["slot_top"])
         if below > 0:
             main += f"\n<p><b>The mount is taller than this object.</b> It would show about {below:.0f} mm below it, and the strip tabs a little more.</p>"
-    if has_outline(p):
+    if has_outline(p) and not p["screws_only"]:
         wide = f" It is {p['body_w']:g} mm wide, so check that it fits your printer." if p["body_w"] > 200 else ""
         outline = f'<li>Outline: {others(p, "outline", "stl", "scad")}<small>Optional. Slips over the posts to show where it will hang, so you can get it level. Lift it off after.{wide}</small></li>\n'
         outline_view = f' <button data-src="{p["id"]}-outline.stl">Outline</button>'
@@ -741,7 +758,21 @@ def product_page(p):
     strips = f"{pairs} pair{'s' if pairs > 1 else ''} ({2 * pairs} strips)"
     small = "" if p["ring_d"] else "<small>Hanging something light? The same number of small pairs (16 x 54 mm) fits too. 3M rates those at up to 450 g a pair.</small>"
     screw = f", about {p['screw']} or {INCH[p['screw']]}" if "screw" in p else ""
-    behind = f" Leave about {p['wall_t'] + 0.5:g} mm behind the head." if p["wall_t"] else ""
+    feet = ", feet included" if p["standoff"] else ""
+    behind = (f" The manual leaves {p['screw_gap']:g} mm behind the head." if p["screw_gap"] else
+              f" The manual leaves {p['screw_out']:g} mm sticking out, with the head{feet}." if p["screw_out"] else
+              f" Leave about {p['wall_t'] + 0.5:g} mm behind the head." if p["wall_t"] else "")
+    screws_need = f"""{p["posts"]} pan head screws{screw}, {"into wood, or with" if p["screws_only"] else "with"} wall plugs to suit your wall.
+<small>To fit this keyhole, the head must be under {p["hole_d"]:g} mm wide and the thread under {p["slot_w"]:g} mm.{behind}</small>"""
+    if p["screws_only"]:
+        views = f'<button data-src="{p["id"]}-guide.stl">Drill guide</button>'
+        needs = f"<ul><li>The drill guide or paper template</li>\n<li>{screws_need}</li></ul>"
+    else:
+        views = (f'<button data-src="{p["id"]}-mount.stl">Strip mount</button> <button data-src="{p["id"]}-test.stl">Fit test</button>{outline_view} '
+                 f'<button data-src="{p["id"]}-guide.stl">Drill guide</button>')
+        needs = f"""<p>Either strips <b>or</b> screws:</p>
+<ul><li><b>Strips:</b> the mount, and {strips} of Command medium picture hanging strips (19 x 70 mm).{small}</li>
+<li><b>Screws:</b> the drill guide or paper template, and {screws_need}</li></ul>"""
     reports = "".join(
         f"<li><b>{e(c['made'].replace('_', ' '))}: {e(c['result'].replace('_', ' '))}</b>, {e(c['date'])}"
         + "".join(f"<small>{'post touched something inside' if k == 'touched' else e(k.replace('_', ' '))}: {e(c[k])}</small>"
@@ -751,8 +782,8 @@ def product_page(p):
 <p><span class="tag {css}">{label}</span></p>
 <p>{e(p.get("notes", ""))}</p>
 {main}
-<div class="view"><div id="view" data-src="{p["id"]}-mount.stl"></div>
-<p><button data-src="{p["id"]}-mount.stl">Strip mount</button> <button data-src="{p["id"]}-test.stl">Fit test</button>{outline_view} <button data-src="{p["id"]}-guide.stl">Drill guide</button>
+<div class="view"><div id="view" data-src="{p["id"]}-{p["main"]}.stl"></div>
+<p>{views}
 <small>Drag to turn, scroll or pinch to zoom.</small></p></div>
 <h2>Other files</h2>
 <ul>{rest}
@@ -760,10 +791,7 @@ def product_page(p):
 <li><a href="{p["id"]}-paper.html">Paper drilling template</a>, for screws (A4, print at 100%)</li></ul>
 <p>Print with 0.2 mm layers, <b>{WALLS} walls</b> and no supports. Use the STL in any slicer, or the .scad to change sizes.</p>
 <h2>What you need</h2>
-<p>Either strips <b>or</b> screws:</p>
-<ul><li><b>Strips:</b> the mount, and {strips} of Command medium picture hanging strips (19 x 70 mm).{small}</li>
-<li><b>Screws:</b> the drill guide or paper template, and {p["posts"]} pan head screws{screw}, with wall plugs to suit your wall.
-<small>To fit this keyhole, the head must be under {p["hole_d"]:g} mm wide and the thread under {p["slot_w"]:g} mm.{behind}</small></li></ul>
+{needs}
 <p><a href="../../howto.html">How to print and hang it</a></p>
 <h2>Sizes</h2>
 {drawings(p)}
@@ -786,7 +814,7 @@ def site(products):
         list(pool.map(make_all, products))
         list(pool.map(make_recommended, recommended()))
     for p in products:
-        thumbnail(folder(p) / f"{p['id']}-mount.scad")
+        thumbnail(folder(p) / f"{p['id']}-{p['main']}.scad")
         (folder(p) / "index.html").write_text(product_page(p), encoding="utf-8")
         (folder(p) / f"{p['id']}-paper.html").write_text(paper_guide(p), encoding="utf-8")
     options = "".join(f'<option value="{p["id"]}">{html.escape(p["name"])}</option>' for p in products)
@@ -795,7 +823,7 @@ def site(products):
     presets = "".join(f"<tr><td>{name}</td><td>{hole:g}</td><td>{slot:g}</td></tr>\n" for name, (hole, slot) in SCREWS.items())
     for name, title in (("custom", "Make your own"), ("howto", "How to"), ("about", "About"), ("alternatives", "Alternatives"), ("positions", "Where keyholes sit"), ("screws", "Screws makers ask for"), ("spacings", "Common spacings"), ("recommended", "Recommended keyhole"), ("contribute", "Contribute")):
         body = (ROOT / "web" / f"{name}.html").read_text(encoding="utf-8")
-        for mark, value in (("@REPO@", REPO), ("@OPTIONS@", options), ("@SCREWS@", presets), ("@POSITIONS@", positions(products)),
+        for mark, value in (("@REPO@", REPO), ("@OPTIONS@", options), ("@SCREWS@", presets), ("@CATEGORIES@", "".join(f'<option value="{k}">{v}</option>' for k, v in CATEGORIES.items())), ("@POSITIONS@", positions(products)),
                             ("@MAKER_SCREWS@", screw_rows), ("@ISO_HEADS@", iso_heads), ("@SPACINGS@", spacings(products)), ("@RECOMMENDED@", "\n".join(recommended_view(p) for p in recommended()))):
             body = body.replace(mark, value)
         (SITE / f"{name}.html").write_text(page(f"{title} - keyhole-mounts", body, here=f"{name}.html"), encoding="utf-8")

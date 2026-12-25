@@ -1,0 +1,12 @@
+id: dewalt_dcb1112
+maker: DeWalt
+product: DCB1112 charger
+kind: product
+category: tool_charger
+hang: screws
+spacing: 162
+screw: M4
+basis: manual
+checked: 2026-12-25
+size_source: https://www.toolservicenet.com/i/DEWALT/GLOBALBOM/QU/DWST82826/0/Instruction_Manual/EN/DWST82826_MANUAL2.pdf | DeWalt DWST82821 rail mount manual | Gives the keyhole span of each charger, here 6 3/8 inches
+notes: Heavy once a battery is in it, so use screws. We have not seen what screws its own manual asks for, so the keyhole sizes are a guess. The manual does not say that the keyholes are level, so check yours

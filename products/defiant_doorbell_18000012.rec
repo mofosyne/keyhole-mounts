@@ -1,0 +1,15 @@
+id: defiant_doorbell_18000012
+maker: Defiant
+product: Wireless doorbell 18000012 and 18000013
+kind: product
+category: doorbell
+spacing: 76
+screw: M3
+maker_screw: M3 x 20 mm, supplied
+shaft_min: 3
+shaft_max: 3
+screw_gap: 3.2
+basis: manual
+checked: 2026-12-25
+size_source: https://images.thdstatic.com/catalog/pdfImages/db/dbd06e97-e03b-4f66-87da-5e5c01497200.pdf | 18000012 use and care guide | 3 inches, or 7.6 cm, between two level points
+notes: This is the chime that hangs indoors, not the push button

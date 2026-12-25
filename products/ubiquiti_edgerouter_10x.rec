@@ -2,6 +2,7 @@ id: ubiquiti_edgerouter_10x
 maker: Ubiquiti
 product: EdgeRouter 10X
 kind: product
+category: network
 spacing: 190
 screw: M3
 screw_gap: 3

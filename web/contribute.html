@@ -27,6 +27,9 @@ sign in, choose <b>Propose new file</b>, then <b>Create pull request</b>. GitHub
 <label>Maker <input name="maker"><small>The brand, or the designer of a 3D print. Leave blank if it has none.</small></label>
 <label>Model, and the version if sizes differ <input name="product" required placeholder="TL-SG105 (V9)"></label>
 <label>What is it? <select name="kind"><option value="product">Something you buy</option><option value="print">Something you 3D print</option></select></label>
+<label>Type of thing <select name="category">@CATEGORIES@</select></label>
+<label>Is it too heavy for adhesive strips? <select name="hang"><option value="">No</option><option value="screws">Yes, screws only</option></select>
+<small>Such as a tool charger. It then gets a drill guide and no strip mount.</small></label>
 <label>Product page, or where to get the 3D print <textarea name="link" rows="2" placeholder="https://"></textarea>
 <small>One per line. You can add a name and description: https://example.com | Name | Description</small></label>
 <label>Two keyholes side by side: spacing, centre to centre (mm) <input name="spacing" type="number" step="any" min="20" max="250"></label>
@@ -77,7 +80,7 @@ const makers = {
   // slot_len runs from the middle of the opening, which nobody can measure, so work it out
   product: f => ({
     name: `products/${slug(f.maker + " " + f.product)}.rec`,
-    text: toRec([["id", slug(f.maker + " " + f.product)], ["maker", f.maker], ["product", f.product], ["kind", f.kind], ...lines(f.link).map(l => ["link", l]),
+    text: toRec([["id", slug(f.maker + " " + f.product)], ["maker", f.maker], ["product", f.product], ["kind", f.kind], ["category", f.category], ["hang", f.hang], ...lines(f.link).map(l => ["link", l]),
       ...["posts", "spacing", "ring_d", "screw", "maker_screw", "shaft_max", "hole_d", "slot_w", "slot_len", "wall_t", "screw_gap", "screw_out", "max_depth", "standoff", "body_w", "body_h", "slot_top", "basis"].map(k => [k, k === "slot_len" ? slotLen(f) : f[k]]),
       ...lines(f.size_source).map(l => ["size_source", l]), ["notes", f.notes]]),
   }),
