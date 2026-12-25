@@ -45,3 +45,6 @@ footer { margin-top: 3rem; padding-top: .8rem; border-top: 1px solid var(--line)
 .kinds figure { width: 11.5rem }
 .drawings svg.kind { width: 10rem }
 .kinds figcaption { font-size: .9rem }
+.layout { display: block; margin-bottom: .3rem; fill: none; stroke: currentColor; stroke-linecap: round }
+.layout .dot { fill: currentColor; stroke: none }
+.layout .faint { opacity: .4; stroke-dasharray: 3 3 }

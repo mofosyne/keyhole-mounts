@@ -473,6 +473,26 @@ def page(title, body, here, up=""):
 """
 
 
+def layout_icon(p):
+    """A small picture of how the keyholes are arranged. Distances are to scale between products.
+    The keyholes are all drawn the same, larger than life, as few of their sizes are known"""
+    k, r, slot = 0.5, 4.5, 4.5   # k is pixels per mm
+    if p["ring_d"]:
+        ring = p["ring_d"] / 2 * k
+        c = ring + r + 1
+        out = f'<circle class="faint" cx="{c:g}" cy="{c:g}" r="{ring:g}"/>'
+        for i in range(p["posts"]):
+            def at(radius, turn):
+                a = math.radians(90 + i * 360 / p["posts"] + turn)
+                return f"{c + radius * math.cos(a):.1f} {c + radius * math.sin(a):.1f}"
+            out += f'<path d="M{at(ring, 0)}A{ring:g} {ring:g} 0 0 1 {at(ring, 40)}" stroke-width="{slot}"/><circle class="dot" cx="{at(ring, 0).split()[0]}" cy="{at(ring, 0).split()[1]}" r="{r}"/>'
+        w = h = 2 * c
+    else:
+        w, h = p["spacing"] * k + 2 * r + 2, 19
+        out = "".join(f'<path d="M{x:g} 13.5V3.5" stroke-width="{slot}"/><circle class="dot" cx="{x:g}" cy="13.5" r="{r}"/>' for x in (r + 1, w - r - 1))
+    return f'<svg class="layout" width="{w:g}" height="{h:g}" viewBox="0 0 {w:g} {h:g}" aria-hidden="true">{out}</svg>'
+
+
 def index(products):
     rows = ""
     for p in products:
@@ -481,7 +501,7 @@ def index(products):
         where = f": {anchors(p['link'])}" if p["link"] else ""
         rows += f"""<tr data-maker="{html.escape(p.get("maker", ""))}"><td><a href="products/{p["id"]}/"><img class="thumb" loading="lazy" alt="" src="products/{p["id"]}/{p["id"]}-mount.png"></a></td>
 <td><a href="products/{p["id"]}/"><b>{html.escape(p["name"])}</b></a><small>{what}{where}</small></td>
-<td>{arrangement(p)}</td>
+<td>{layout_icon(p)}{arrangement(p)}</td>
 <td><span class="tag {css}">{label}</span></td>
 <td><a href="products/{p["id"]}/">3D preview and downloads</a></td></tr>
 """
