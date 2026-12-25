@@ -502,20 +502,19 @@ def same_spacing(products):
 
 
 def spacings(products):
-    """The spacings that more than one product uses, most makers first. Each kind of keyhole gets its own line"""
-    shared = []
+    """The spacings that more than one product uses, smallest first. Each kind of keyhole gets its own line"""
+    rows = ""
     for group in same_spacing(products):
+        if len(group) < 2:
+            continue
         lines = {}
         for p in group:
             known = "hole_d" not in p["guessed"]
             hole = f"{p['hole_d']:g} mm, slot {p['slot_w']:g} mm"
             depth = f"{p['max_depth']:g} mm" if p["max_depth"] else f"At least {p['clear']:.2g} mm" if p["clear"] else "Not known"
             lines.setdefault((p.get("maker", ""), hole if known else f"<i>{hole}</i>", depth), []).append(p)
-        if len(group) > 1:
-            shared.append((-len({maker for maker, _, _ in lines}), -len(group), group, lines))
-    rows = ""
-    for makers, count, group, lines in sorted(shared, key=lambda x: x[:2]):
-        first = "".join(f'<td rowspan="{len(lines)}">{x}</td>' for x in (wide(group[0]["spacing"], group[-1]["spacing"]), -makers, -count))
+        makers = len({maker for maker, _, _ in lines})
+        first = "".join(f'<td rowspan="{len(lines)}">{x}</td>' for x in (wide(group[0]["spacing"], group[-1]["spacing"]), f"<b>{makers}</b>" if makers > 1 else makers, len(group)))
         for (maker, hole, depth), ps in lines.items():
             names = ", ".join(f'<a href="products/{p["id"]}/">{html.escape(p["product"])}</a>' for p in ps)
             rows += f"<tr>{first}<td><b>{html.escape(maker)}</b> {names}</td><td>{hole}</td><td>{depth}</td></tr>\n"
