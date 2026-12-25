@@ -84,6 +84,9 @@ def load():
         p["guessed"] = [k for k in ("hole_d", "slot_w") if p[k] is None]
         if "screw" in p:
             p["hole_d"], p["slot_w"] = (p[k] or typical for k, typical in zip(("hole_d", "slot_w"), SCREWS[p["screw"]]))
+        if p["wall_t"] is None and p["screw_gap"]:
+            p["wall_t"] = p["screw_gap"]   # the wall has to fit behind the head of the maker's screw
+            p["guessed"].append("wall_t")
         # The maker's own screw fits, so however far it reaches in is clear. Without its full length, add a thin head to the wall
         p["clear"] = p["screw_out"] and p["screw_out"] - (p["standoff"] or 0) or (p["wall_t"] + THIN_HEAD if p["wall_t"] and p["basis"] == "manual" else None)
         if p["wall_t"] is None and p["screw_out"]:

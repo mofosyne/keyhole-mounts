@@ -32,7 +32,7 @@
 #           Good to know, but it does not change the mount
 # wall_t:   thickness of the wall the keyhole is cut in. Posts too short for it will not hook on
 # screw_gap: distance the manual says to leave between the wall and the back of the screw head.
-#           The object's own wall has to fit in it
+#           The object's own wall has to fit in it, so it stands in for wall_t when that is missing
 # screw_out: how far the manual says to leave the screw sticking out of the wall, head included, and any feet the object has. That much
 #           space must be clear inside. If the inches and mm disagree, use the smaller
 # max_depth: outside surface to the first thing a post could hit inside, such as a
