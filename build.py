@@ -498,7 +498,7 @@ def screws(products):
         wide = mm(lo) if lo == hi else f"{lo:g} to {hi:g} mm"
         rows += (f"<tr><td><b>{html.escape(maker)}</b><small>{names}</small></td><td>{html.escape(screw or '-')}</td>"
                  f"<td style=\"white-space: nowrap\">{wide}</td><td>{mm(thick)}</td><td>{mm(out)}</td></tr>\n")
-    return ("<tr><th>Product</th><th>Screw</th><th>Head width</th><th>Head thickness, at most</th><th>Leave sticking out</th></tr>\n" + rows, "; ".join(silent))
+    return ("<tr><th>Product</th><th>Screw</th><th>Head width</th><th>Head thickness, at most</th><th>Wall to front of head</th></tr>\n" + rows, "; ".join(silent))
 
 
 def button(p, what, name):
