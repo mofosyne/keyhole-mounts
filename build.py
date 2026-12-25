@@ -23,6 +23,8 @@ SCREWS = {   # typical round opening and slot width: about 1 mm over a pan head,
     "M4": (9, 4.5),
     "M5": (10.5, 5.5),
 }
+STRIPS = {"small": (16, 54), "medium": (19, 70), "narrow": (13, 93), "large": (19, 93)}   # Command strips, width and length with the tab
+SINGLE_WALL = 3   # thickest keyhole wall that the single mounts are made for
 INCH = {"M3": "No. 4", "M3.5": "No. 6", "M4": "No. 8", "M5": "No. 10"}   # nearest wood screw
 THIN_HEAD = 1.5     # a thin screw head. Real ones are usually thicker, so sums using it are on the safe side
 STAND_IN_WALL = 4   # what the .scad files use when wall_t is not known
@@ -199,6 +201,56 @@ def make_recommended(p):
         make("guide", "drill_guide", p, posts=2, ring_d=p["spacing"])
     else:
         make("test", "fit_test", p, **keyhole)   # the same post in all of them
+
+
+def singles():
+    """Mounts with one post: every keyhole size on every strip. Strip None is the fit test for that keyhole"""
+    return [{"id": f"single_{screw.lower().replace('.', '_')}" + (f"_{strip}" if strip else ""), "name": f"One {screw} keyhole" + (f", {strip} strip" if strip else ""),
+             "folder": "single", "screw": screw, "strip": strip} for screw in SCREWS for strip in (None, *STRIPS)]
+
+
+def make_single(p):
+    hole, slot = SCREWS[p["screw"]]
+    keyhole = {"hole_d": hole, "slot_w": slot, "wall_t": SINGLE_WALL}
+    if p["strip"]:
+        width, length = STRIPS[p["strip"]]
+        make("mount", "row_mount", p, posts=1, strip_w=width, strip_l=length, **keyhole)
+    else:
+        make("test", "fit_test", p, **keyhole)
+
+
+def single_files(p, what):
+    return " | ".join(f'<a href="single/{p["id"]}-{what}.{kind}" download>{name}</a>' for kind, name in (("3mf", "3MF"), ("stl", "STL"), ("scad", "OpenSCAD")))
+
+
+def single_holes():
+    rows = ""
+    for p in singles():
+        if not p["strip"]:
+            hole, slot = SCREWS[p["screw"]]
+            depth = post_depth({"hole_d": hole, "slot_w": slot, "wall_t": SINGLE_WALL, "max_depth": None, "head_t": None, "head_min": None})
+            rows += (f'<tr><td><b>{p["screw"]}</b></td><td>{hole:g} mm</td><td>{slot:g} mm</td><td>{p["screw"]} or {INCH[p["screw"]]}</td>'
+                     f'<td>{depth:.1f} mm</td><td>{single_files(p, "test")}</td></tr>\n')
+    return rows
+
+
+def single_mounts():
+    return "".join(f"<tr><td><b>{screw}</b></td>" + "".join(f'<td>{single_files(p, "mount")}</td>' for p in singles() if p["screw"] == screw and p["strip"]) + "</tr>\n"
+                   for screw in SCREWS)
+
+
+def single_strips():
+    """Each mount from the front, to one scale. Same sums as row_mount.scad: 2 mm of plate round the strip, and 12 mm of strip hanging out"""
+    k, out = 2.2, ""
+    for name, (width, length) in STRIPS.items():
+        w, h, x, y = (width + 4) * k, (length - 10) * k, 70, 40
+        out += (f'<figure><svg style="width: 10rem" viewBox="0 0 185 260" role="img" aria-label="Mount for a {name} strip">'
+                f'<rect x="{x}" y="{y}" width="{w:.1f}" height="{h:.1f}" rx="5"/>'
+                f'<rect class="faint" x="{x + 2 * k:.1f}" y="{y + 2 * k:.1f}" width="{width * k:.1f}" height="{length * k:.1f}"/>'
+                f'<circle class="post" cx="{x + w / 2:.1f}" cy="{y + 7 * k:.1f}" r="{3.5 * k:.1f}"/>'
+                + across(x, x + w, 28, f"{width + 4}") + down(y, y + h, x + w + 12, f"{length - 10}")
+                + f'</svg><figcaption><b>{name.capitalize()}</b></figcaption></figure>\n')
+    return out
 
 
 def recommended_view(p):
@@ -478,7 +530,7 @@ def page(title, body, here, up=""):
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(title)}</title><link rel="stylesheet" href="{up}style.css"></head><body>
 <nav><b>keyhole-mounts</b>{menu}<a href="{REPO}">GitHub</a></nav>
-{body}<footer><a href="{up}about.html">About this project, and how AI was used</a> | <a href="{up}alternatives.html">Alternatives</a> | <a href="{up}positions.html">Where keyholes sit</a> | <a href="{up}screws.html">Screws makers ask for</a> | <a href="{up}spacings.html">Common spacings</a> | <a href="{up}recommended.html">Recommended keyhole</a></footer></body></html>
+{body}<footer><a href="{up}about.html">About this project, and how AI was used</a> | <a href="{up}alternatives.html">Alternatives</a> | <a href="{up}positions.html">Where keyholes sit</a> | <a href="{up}screws.html">Screws makers ask for</a> | <a href="{up}spacings.html">Common spacings</a> | <a href="{up}recommended.html">Recommended keyhole</a> | <a href="{up}single.html">Single keyhole mounts</a></footer></body></html>
 """
 
 
@@ -520,6 +572,7 @@ def index(products):
     categories = "".join(f'<option value="{k}">{v}</option>' for k, v in CATEGORIES.items() if k in used)
     return page("keyhole-mounts", f"""<h1>Ready-made mounts</h1>
 <p>Wall mounts for things with keyhole slots. Hang them on adhesive strips, or use a drill guide for screws.
+<b>Only one keyhole?</b> Get a <a href="single.html">single mount</a>, which does not depend on the product.
 Not listed? <a href="custom.html">Make your own</a>, or see <a href="alternatives.html">alternatives</a> such as Skadis hangers.</p>
 <p><b>Measure your own unit first.</b> Most sizes come from manuals, and makers change the spacing between
 hardware versions of the same model. Nothing here is load tested, and power boards should not hang on adhesive strips.</p>
@@ -808,11 +861,12 @@ def product_page(p):
 
 def site(products):
     shutil.rmtree(SITE, ignore_errors=True)
-    for p in products + recommended():
+    for p in products + recommended() + singles():
         folder(p).mkdir(parents=True, exist_ok=True)
     with ThreadPoolExecutor(os.cpu_count()) as pool:   # OpenSCAD is the slow part, so run a few at once
         list(pool.map(make_all, products))
         list(pool.map(make_recommended, recommended()))
+        list(pool.map(make_single, singles()))
     for p in products:
         thumbnail(folder(p) / f"{p['id']}-{p['main']}.scad")
         (folder(p) / "index.html").write_text(product_page(p), encoding="utf-8")
@@ -821,10 +875,10 @@ def site(products):
     screw_rows = screws(products)
     iso_heads = "".join(f"<tr><td>M{a[0]:g}</td><td>{a[1]:g} mm</td><td>{a[3]:g} mm</td><td>{b[1]:g} mm, {b[2]:g} across the corners</td><td>{b[3]:g} mm</td><td>{c[1]:g} mm</td><td>{c[3]:g} mm</td></tr>\n" for a, b, c in zip(PAN, HEX, CSK))
     presets = "".join(f"<tr><td>{name}</td><td>{hole:g}</td><td>{slot:g}</td></tr>\n" for name, (hole, slot) in SCREWS.items())
-    for name, title in (("custom", "Make your own"), ("howto", "How to"), ("about", "About"), ("alternatives", "Alternatives"), ("positions", "Where keyholes sit"), ("screws", "Screws makers ask for"), ("spacings", "Common spacings"), ("recommended", "Recommended keyhole"), ("contribute", "Contribute")):
+    for name, title in (("custom", "Make your own"), ("howto", "How to"), ("about", "About"), ("alternatives", "Alternatives"), ("positions", "Where keyholes sit"), ("screws", "Screws makers ask for"), ("spacings", "Common spacings"), ("recommended", "Recommended keyhole"), ("single", "Single keyhole mounts"), ("contribute", "Contribute")):
         body = (ROOT / "web" / f"{name}.html").read_text(encoding="utf-8")
         for mark, value in (("@REPO@", REPO), ("@OPTIONS@", options), ("@SCREWS@", presets), ("@CATEGORIES@", "".join(f'<option value="{k}">{v}</option>' for k, v in CATEGORIES.items())), ("@POSITIONS@", positions(products)),
-                            ("@MAKER_SCREWS@", screw_rows), ("@ISO_HEADS@", iso_heads), ("@SPACINGS@", spacings(products)), ("@RECOMMENDED@", "\n".join(recommended_view(p) for p in recommended()))):
+                            ("@MAKER_SCREWS@", screw_rows), ("@ISO_HEADS@", iso_heads), ("@SINGLE_HOLES@", single_holes()), ("@SINGLE_STRIPS@", single_strips()), ("@SINGLE_MOUNTS@", single_mounts()), ("@SPACINGS@", spacings(products)), ("@RECOMMENDED@", "\n".join(recommended_view(p) for p in recommended()))):
             body = body.replace(mark, value)
         (SITE / f"{name}.html").write_text(page(f"{title} - keyhole-mounts", body, here=f"{name}.html"), encoding="utf-8")
     (SITE / "index.html").write_text(index(products), encoding="utf-8")

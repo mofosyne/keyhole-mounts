@@ -1,0 +1,42 @@
+<h1>Single keyhole mounts</h1>
+<p>For things that hang on one keyhole, such as small clocks and weather displays. There are no products here, as with one post there is no distance to match. Pick your keyhole, then your strip.</p>
+
+<h2>1. Pick the keyhole</h2>
+<p>Measure the round hole and the slot. Take the largest row where both of yours are the same size or bigger. The head of our post is 1 mm narrower than the round hole in the table. It must be clearly wider than your slot, or it pulls straight out.</p>
+<p>Print the fit test first. It should go in and slide without force, and then hold when you pull.</p>
+<div class="wrap"><table>
+<tr><th>Keyhole</th><th>Round hole, at least</th><th>Slot, at least</th><th>Suits a screw about</th><th>Our post reaches in</th><th>Fit test</th></tr>
+@SINGLE_HOLES@</table></div>
+<p>All are made for a keyhole cut in a wall <b>up to 3 mm thick</b>. In a thinner wall they sit a little looser. For a thicker one, change <code>wall_t</code> in the OpenSCAD file.</p>
+<p class="warn"><b>Check the depth first.</b> Make sure there is no display, battery or circuit board as close behind the keyhole as our post reaches.</p>
+
+<h2>2. Pick the strip</h2>
+<p>The mount should be hidden behind the object, so take the biggest one that fits. Each needs one pair of strips.</p>
+<div class="drawings">
+@SINGLE_STRIPS@
+</div>
+<p><small>To scale with each other, in mm, seen from the front. Dashed: the strip behind, with its pull tab sticking out below. The dot is the post. The mount reaches 7 mm above the middle of the post.</small></p>
+<div class="wrap"><table>
+<tr><th>Command strip</th><th>Strip size</th><th>3M's limit for one pair</th><th>Good for</th></tr>
+<tr><td><b>Small</b></td><td><a href="https://3m.com/3M/en_US/p/d/b5005604165">16 x 54 mm</a></td><td>450 g</td><td>The smallest things</td></tr>
+<tr><td><b>Medium</b></td><td><a href="https://3m.com/3M/en_US/p/d/v000294199">19 x 70 mm</a></td><td>1.1 kg</td><td>Most things</td></tr>
+<tr><td><b>Narrow</b></td><td><a href="https://command.3m.co.uk/3M/en_GB/p/d/v101778106">13 x 93 mm</a></td><td>1.1 kg</td><td>Tall, slim things</td></tr>
+<tr><td><b>Large</b></td><td><a href="https://www.3m.com/3M/en_XW/p/d/v101778054/">19 x 93 mm</a></td><td>1.7 kg</td><td>Bigger things</td></tr>
+</table></div>
+<p>Those limits are for flat picture frames, and are a quarter of what 3M gives for four pairs. Our post holds things further from the wall, which pulls harder on the top of the strip, and <b>nothing here is load tested</b>. Stay well under them, and use a screw for anything heavy.</p>
+<p><b>Foam refill strips</b>, the ones for Command hooks, also fit: <a href="https://3m.com/3M/en_US/p/d/b5005604148">medium</a> on the medium mount and <a href="https://3m.com/3M/en_US/p/d/cobnaw017070">large</a> on the large one. You need one strip, not a pair. They do not click apart, so the mount stays on the wall until you pull the tab.</p>
+
+<h2>3. Download the mount</h2>
+<div class="wrap"><table>
+<tr><th>Keyhole</th><th>Small strip</th><th>Medium strip</th><th>Narrow strip</th><th>Large strip</th></tr>
+@SINGLE_MOUNTS@</table></div>
+<p>The 3MF is for PrusaSlicer, with 4 walls already set. In another slicer, set 4 walls yourself. Then see <a href="howto.html">how to print and hang it</a>.</p>
+<p>Other sizes, or some other strip? Change <code>strip_w</code> and <code>strip_l</code> in any of the OpenSCAD files.</p>
+
+<h2>Before you use one</h2>
+<ul>
+<li>With one post, the object can swing or tilt. It works best when the keyhole is in the middle, near the top.</li>
+<li>On a screw instead? Then you do not need to print anything.</li>
+<li>Does it have two keyholes? Look for it <a href="./">in the list</a>, or <a href="custom.html">make your own</a>.</li>
+</ul>
+<p>Nobody has printed these yet. If you do, <a href="@REPO@/issues">tell us how it went</a>.</p>

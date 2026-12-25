@@ -13,7 +13,7 @@ Getting two screws in exactly the right place is annoying, and renters often can
 | [`drill_guide.scad`](drill_guide.scad) | Holes at the right spacing, for hanging on ordinary screws instead |
 | [`keyhole.scad`](keyhole.scad) | For your own designs: the shape to cut out of the back of something, so it hangs on these mounts |
 
-The strip mounts stick to the wall with adhesive strips, sized for Command medium picture hanging strips by default. No drilling.
+The strip mounts stick to the wall with adhesive strips, sized for Command medium picture hanging strips by default. No drilling. [Single post mounts](https://mofosyne.github.io/keyhole-mounts/single.html) come ready-made for small, medium, narrow and large strips.
 
 **Status: new. One mount has been printed and fits, the TRMNL 7.5 case. Nothing has been load tested yet.** Most sizes come from manuals. Makers change the spacing between hardware versions of the same model, so measure your own unit first. Do not hang power boards or anything heavy on adhesive strips.
 
