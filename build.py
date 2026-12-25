@@ -417,7 +417,7 @@ def page(title, body, here, up=""):
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(title)}</title><link rel="stylesheet" href="{up}style.css"></head><body>
 <nav><b>keyhole-mounts</b>{menu}<a href="{REPO}">GitHub</a></nav>
-{body}<footer><a href="{up}about.html">About this project, and how AI was used</a> | <a href="{up}alternatives.html">Alternatives</a> | <a href="{up}positions.html">Where keyholes sit</a> | <a href="{up}screws.html">Screws makers ask for</a></footer></body></html>
+{body}<footer><a href="{up}about.html">About this project, and how AI was used</a> | <a href="{up}alternatives.html">Alternatives</a> | <a href="{up}positions.html">Where keyholes sit</a> | <a href="{up}screws.html">Screws makers ask for</a> | <a href="{up}spacings.html">Common spacings</a></footer></body></html>
 """
 
 
@@ -449,7 +449,7 @@ const search = document.querySelector("#q"), maker = document.querySelector("#ma
 search.oninput = maker.oninput = () => document.querySelectorAll("tbody tr").forEach(tr => tr.hidden =
   !tr.textContent.toLowerCase().includes(search.value.trim().toLowerCase()) || (maker.value && tr.dataset.maker !== maker.value))
 </script>
-<p><a href="screws.html">Compare the screws makers ask for</a> | <a href="keyhole-mounts.rec">All data as a recfile</a></p>
+<p><a href="screws.html">Compare the screws makers ask for</a> | <a href="spacings.html">Common spacings</a> | <a href="keyhole-mounts.rec">All data as a recfile</a></p>
 """, here="./")
 
 
@@ -484,6 +484,33 @@ def positions(products):
     rows = "".join(f'<tr><td><a href="products/{p["id"]}/">{html.escape(p["name"])}</a></td><td>{sits(p["position"], "across", "To the left", "To the right")}</td>'
                    f'<td>{sits(p["position"], "down", "Near the top", "Near the bottom")}</td><td>{METHOD[p["position"]["method"]]}</td></tr>\n' for p in products if p["position"])
     return f"<tr><th>Product</th><th>Across</th><th>Down</th><th>How we know</th></tr>\n{rows}"
+
+
+def same_spacing(products):
+    """Products grouped by the distance between their keyholes, nearest first. Up to 0.2 mm apart counts as the same"""
+    groups = []
+    for p in sorted((p for p in products if p["spacing"]), key=lambda p: p["spacing"]):
+        if groups and p["spacing"] - groups[-1][0]["spacing"] <= 0.2:
+            groups[-1].append(p)
+        else:
+            groups.append([p])
+    return groups
+
+
+def spacings(products):
+    """The spacings that more than one product uses, with the most makers first"""
+    shared = []
+    for group in same_spacing(products):
+        makers = {}
+        for p in group:
+            makers.setdefault(p.get("maker", ""), []).append(p)
+        if len(group) > 1:
+            shared.append((-len(makers), -len(group), group, makers))
+    rows = ""
+    for _, _, group, makers in sorted(shared, key=lambda x: x[:2]):
+        lines = "<br>".join(f"<b>{html.escape(maker)}</b> " + ", ".join(f'<a href="products/{p["id"]}/">{html.escape(p["product"])}</a>' for p in ps) for maker, ps in makers.items())
+        rows += f'<tr><td>{wide(group[0]["spacing"], group[-1]["spacing"])}</td><td>{len(makers)}</td><td>{len(group)}</td><td>{lines}</td></tr>\n'
+    return f"<tr><th>Spacing</th><th>Makers</th><th>Products</th><th>Which</th></tr>\n{rows}"
 
 
 # Metric screws: thread, then head width, width across the corners and thickness, at most.
@@ -688,10 +715,10 @@ def site(products):
     screw_rows = screws(products)
     iso_heads = "".join(f"<tr><td>M{a[0]:g}</td><td>{a[1]:g} mm</td><td>{a[3]:g} mm</td><td>{b[1]:g} mm, {b[2]:g} across the corners</td><td>{b[3]:g} mm</td><td>{c[1]:g} mm</td><td>{c[3]:g} mm</td></tr>\n" for a, b, c in zip(PAN, HEX, CSK))
     presets = "".join(f"<tr><td>{name}</td><td>{hole:g}</td><td>{slot:g}</td></tr>\n" for name, (hole, slot) in SCREWS.items())
-    for name, title in (("custom", "Make your own"), ("howto", "How to"), ("about", "About"), ("alternatives", "Alternatives"), ("positions", "Where keyholes sit"), ("screws", "Screws makers ask for"), ("contribute", "Contribute")):
+    for name, title in (("custom", "Make your own"), ("howto", "How to"), ("about", "About"), ("alternatives", "Alternatives"), ("positions", "Where keyholes sit"), ("screws", "Screws makers ask for"), ("spacings", "Common spacings"), ("contribute", "Contribute")):
         body = (ROOT / "web" / f"{name}.html").read_text(encoding="utf-8")
         for mark, value in (("@REPO@", REPO), ("@OPTIONS@", options), ("@SCREWS@", presets), ("@POSITIONS@", positions(products)),
-                            ("@MAKER_SCREWS@", screw_rows), ("@ISO_HEADS@", iso_heads)):
+                            ("@MAKER_SCREWS@", screw_rows), ("@ISO_HEADS@", iso_heads), ("@SPACINGS@", spacings(products))):
             body = body.replace(mark, value)
         (SITE / f"{name}.html").write_text(page(f"{title} - keyhole-mounts", body, here=f"{name}.html"), encoding="utf-8")
     (SITE / "index.html").write_text(index(products), encoding="utf-8")
