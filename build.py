@@ -175,7 +175,11 @@ def make_all(p):
 
 
 def arrangement(p):
-    return f"{p['posts']} on a {p['ring_d']:g} mm ring" if p["ring_d"] else f"{p['spacing']:g} mm apart"
+    """The type of keyhole layout, and the distance that goes with it"""
+    if p["ring_d"]:
+        count = {2: "Two", 3: "Three", 4: "Four", 5: "Five", 6: "Six"}[p["posts"]]
+        return f"{count} in a twist-lock ring, {p['ring_d']:g} mm across"
+    return f"Two side by side, {p['spacing']:g} mm apart"
 
 
 def across(x1, x2, y, label):
@@ -498,19 +502,25 @@ def same_spacing(products):
 
 
 def spacings(products):
-    """The spacings that more than one product uses, with the most makers first"""
+    """The spacings that more than one product uses, most makers first. Each kind of keyhole gets its own line"""
     shared = []
     for group in same_spacing(products):
-        makers = {}
+        lines = {}
         for p in group:
-            makers.setdefault(p.get("maker", ""), []).append(p)
+            known = "hole_d" not in p["guessed"]
+            hole = f"{p['hole_d']:g} mm, slot {p['slot_w']:g} mm"
+            depth = f"{p['max_depth']:g} mm" if p["max_depth"] else f"At least {p['clear']:.2g} mm" if p["clear"] else "Not known"
+            lines.setdefault((p.get("maker", ""), hole if known else f"<i>{hole}</i>", depth), []).append(p)
         if len(group) > 1:
-            shared.append((-len(makers), -len(group), group, makers))
+            shared.append((-len({maker for maker, _, _ in lines}), -len(group), group, lines))
     rows = ""
-    for _, _, group, makers in sorted(shared, key=lambda x: x[:2]):
-        lines = "<br>".join(f"<b>{html.escape(maker)}</b> " + ", ".join(f'<a href="products/{p["id"]}/">{html.escape(p["product"])}</a>' for p in ps) for maker, ps in makers.items())
-        rows += f'<tr><td>{wide(group[0]["spacing"], group[-1]["spacing"])}</td><td>{len(makers)}</td><td>{len(group)}</td><td>{lines}</td></tr>\n'
-    return f"<tr><th>Spacing</th><th>Makers</th><th>Products</th><th>Which</th></tr>\n{rows}"
+    for makers, count, group, lines in sorted(shared, key=lambda x: x[:2]):
+        first = "".join(f'<td rowspan="{len(lines)}">{x}</td>' for x in (wide(group[0]["spacing"], group[-1]["spacing"]), -makers, -count))
+        for (maker, hole, depth), ps in lines.items():
+            names = ", ".join(f'<a href="products/{p["id"]}/">{html.escape(p["product"])}</a>' for p in ps)
+            rows += f"<tr>{first}<td><b>{html.escape(maker)}</b> {names}</td><td>{hole}</td><td>{depth}</td></tr>\n"
+            first = ""
+    return f"<tr><th>Spacing</th><th>Makers</th><th>Products</th><th>Which</th><th>Round hole and slot</th><th>Depth</th></tr>\n{rows}"
 
 
 # Metric screws: thread, then head width, width across the corners and thickness, at most.
