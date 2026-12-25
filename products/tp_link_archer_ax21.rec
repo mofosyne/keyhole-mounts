@@ -21,5 +21,6 @@ slot_top: 46.8
 shaft_max: 4
 screw_out: 9
 basis: manual
+checked: 2026-12-25
 size_source: https://www.tp-link.com/us/document/109182/ | TP-Link installation guide
 notes: A plate 3 mm behind the wall stops the screw heads, so there is little room. Keyhole sizes are from TP-Link's drawing. The body and slot positions are scaled from it, good to about 1 mm. The guide's text says 9 mm from the wall to the front of the head. Its drawing says more than 6, which leaves out the 3 mm feet

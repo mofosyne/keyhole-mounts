@@ -7,4 +7,5 @@ screw: M3.5
 head_min: 6
 head_max: 8
 basis: manual
+checked: 2026-12-25
 size_source: https://www.manualslib.com/manual/636217/Zyxel-Communications-Gs1900-Series.html?page=21 | GS1900 user's guide on ManualsLib

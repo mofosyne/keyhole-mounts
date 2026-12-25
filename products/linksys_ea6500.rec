@@ -8,5 +8,9 @@ head_min: 7
 head_max: 8
 head_t: 2
 screw_out: 3
+shaft_min: 3
+shaft_max: 5
+notes: The shaft width is a "3-5 mm" in the drawing that does not say what it measures
 basis: manual
+checked: 2026-12-25
 size_source: https://www.notice-facile.com/en/manual/200055/linksys-ea6500 | EA6500 user manual | Copy hosted by a manuals site

@@ -11,4 +11,5 @@ head_t: 1.75
 shaft_min: 3
 shaft_max: 3
 basis: manual
+checked: 2026-12-25
 size_source: https://download.zyxel.com/GS1200-5/user_guide/GS1200-5_V2.00_Ed2.pdf | GS1200 user's guide

@@ -7,5 +7,6 @@ screw: M3
 maker_screw: Supplied, "6.5 mm in diameter"
 screw_out: 3.2
 basis: manual
+checked: 2026-12-25
 size_source: https://www.downloads.netgear.com/files/GDC/GS108EV3/GS108Ev3_IG_EN.pdf | GS108Ev3 installation guide
 notes: Screw size is a guess: the manual says 6.5 mm diameter which we read as the head

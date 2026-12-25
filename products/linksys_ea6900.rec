@@ -5,5 +5,12 @@ kind: product
 spacing: 82
 screw: M3.5
 screw_out: 3
+shaft_min: 3
+shaft_max: 5
+head_min: 7
+head_max: 8
+head_t: 2
+notes: The shaft width is a "3-5 mm" in the drawing that does not say what it measures
 basis: manual
+checked: 2026-12-25
 size_source: https://fccid.io/Q87-EA6900/Users-Manual/User-Manual-2070092.pdf | EA6900 user guide | Copy filed with the FCC

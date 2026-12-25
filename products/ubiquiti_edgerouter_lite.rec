@@ -10,4 +10,5 @@ screw_gap: 3
 shaft_min: 2.9
 shaft_max: 2.9
 basis: manual
+checked: 2026-12-25
 size_source: https://dl.ubnt.com/guides/edgemax/EdgeRouter_Lite_UG.pdf | EdgeRouter Lite user guide

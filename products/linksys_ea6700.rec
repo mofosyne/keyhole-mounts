@@ -12,4 +12,5 @@ shaft_min: 3
 shaft_max: 5
 notes: The shaft width is a "3-5 mm" in the drawing that does not say what it measures
 basis: manual
+checked: 2026-12-25
 size_source: https://downloads.linksys.com/downloads/userguide/MAN_EA6700_3425-00135_RevB00_CA.pdf | EA6700 user guide

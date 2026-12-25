@@ -12,5 +12,6 @@ body_h: 60
 body_r: 10
 slot_top: 22.7
 basis: manual
+checked: 2026-12-25
 size_source: https://oss.ecowitt.net/uploads/20260320/GW3000Manual.pdf | GW3000 manual | Drawing on page 12
 notes: Weather station gateway. Spacing, slot width and body size are the maker's. The other sizes are scaled from the drawing in the manual, good to about 0.5 mm

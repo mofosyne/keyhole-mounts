@@ -9,4 +9,5 @@ screw_gap: 3
 shaft_min: 2.8
 shaft_max: 4.2
 basis: manual
+checked: 2026-12-25
 size_source: https://static.tp-link.com/upload/manual/2025/202506/20250616/Wall%20Mountable%20Gateways&Controllers_Wall%20Mounting%20Guide.pdf | Omada wall mounting guide | Table of spacings for gateways and controllers

@@ -19,5 +19,6 @@ body_h: 147.2
 slot_top: 43.5
 screw_out: 8
 basis: manual
+checked: 2026-12-25
 size_source: https://www.tp-link.com/us/document/111343/ | TP-Link installation guide
 notes: A plate 3 mm behind the wall stops the screw heads, so there is little room. Keyhole sizes are from TP-Link's drawing. The body and slot positions are scaled from it, good to about 1 mm

@@ -7,5 +7,6 @@ screw: M3
 wall_t: 2.5
 screw_gap: 3
 basis: manual
+checked: 2026-12-25
 size_source: https://www.manualslib.com/manual/2254503/Ubiquiti-Edgerouter-4.html?page=9 | Quick start manual on ManualsLib
 notes: Screw size is a guess

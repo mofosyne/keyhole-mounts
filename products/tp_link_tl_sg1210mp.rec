@@ -11,4 +11,5 @@ screw_gap: 1.5
 shaft_min: 2.8
 shaft_max: 3.5
 basis: manual
+checked: 2026-12-25
 size_source: https://static.tp-link.com/upload/manual/2024/202405/20240531/Wall-Mounting%20Guide_20240530.pdf | TP-Link wall mounting guide | Table of spacings for many switches

@@ -549,7 +549,8 @@ def product_page(p):
     if p["link"]:
         facts.append(("Get the 3D print" if p["kind"] == "print" else "Product page", anchors(p["link"], describe=True)))
     if p["size_source"]:
-        facts.append(("Sizes from", anchors(p["size_source"], describe=True)))
+        read = f"<small>Last read {html.escape(p['checked'])}</small>" if "checked" in p else ""
+        facts.append(("Sizes from", anchors(p["size_source"], describe=True) + read))
     table = "".join(f"<tr><th>{k}</th><td>{v}</td></tr>\n" for k, v in facts)
 
     if ready(p):

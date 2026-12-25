@@ -20,6 +20,8 @@
 # standoff: room the object needs behind it, such as for cables or the height of its rubber feet. Blank if none
 # basis:    manual   = from the maker's manual, nobody has checked a real one
 #           measured = from the real thing or its CAD file
+# checked:  when someone last read the manual for screw details. Manuals rarely change, so
+#           there is no need to open it again unless something looks wrong
 # screw:    the screw the keyhole suits, stands in for hole_d or slot_w when missing
 # maker_screw: the screw the maker asks for, in its words. screw above is only our reading of it
 # shaft_min, shaft_max: how thick the maker says the screw itself can be, across the thread.
@@ -50,8 +52,9 @@
 %doc: Things that hang on two keyholes
 %key: id
 %mandatory: product kind basis
-%allowed: id maker product kind link posts spacing ring_d screw maker_screw shaft_min shaft_max head_min head_max head_t hole_d slot_w slot_len wall_t screw_gap screw_out max_depth standoff body_w body_h body_r slot_top basis size_source notes
+%allowed: id maker product kind link posts spacing ring_d screw maker_screw shaft_min shaft_max head_min head_max head_t hole_d slot_w slot_len wall_t screw_gap screw_out max_depth standoff body_w body_h body_r slot_top basis checked size_source notes
 %type: id regexp /^[a-z0-9_]+$/
+%type: checked date
 %type: posts range 1 6
 %type: shaft_min,shaft_max,spacing,ring_d,hole_d,slot_w,head_min,head_max,head_t,slot_len,wall_t,screw_gap,screw_out,max_depth,standoff,body_w,body_h,body_r,slot_top real
 %type: screw regexp /^M(3|3[.]5|4|5)$/

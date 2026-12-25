@@ -8,5 +8,6 @@ screw: M3
 maker_screw: Supplied, "6.5 mm in diameter, 16 mm in length"
 screw_out: 3
 basis: manual
+checked: 2026-12-25
 size_source: https://www.downloads.netgear.com/files/GDC/GS305E/GS305E_GS308E_IG_EN.pdf | GS305E and GS308E installation guide
 notes: Screw size is a guess, as for the GS305E

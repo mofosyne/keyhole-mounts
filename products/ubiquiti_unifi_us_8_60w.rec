@@ -5,6 +5,9 @@ kind: product
 spacing: 73.5
 screw: M3
 wall_t: 2.5
+maker_screw: Supplied, drawn with a countersunk head
+screw_gap: 3
 basis: manual
+checked: 2026-12-25
 size_source: https://dl.ubnt.com/guides/UniFi_Switch/US-8-60W_QSG.pdf | US-8-60W quick start guide
-notes: Screw size is a guess
+notes: Screw size is a guess. The gap is drawn to the widest part of the head
