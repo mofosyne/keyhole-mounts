@@ -515,7 +515,11 @@ def iso_screws(p):
         lo -= 0.5   # one size is the screw in the box, not a limit
     shafts = [f"M{s[0]:g}" for s in PAN if (thin or 0) - 0.2 <= s[0] <= fat]
     if not lo:
-        return f"{' or '.join(shafts)}<small>By shaft only, the head is not in the manual</small>"
+        # A pan head is the same size on a metric screw as on a tapping screw of that shaft, so if the maker's went in, so does ours
+        why = "Likely, from the maker's shaft width" if p["shaft_max"] else "Maybe, as the shaft is our estimate too"
+        if "countersunk" in p.get("maker_screw", ""):
+            why += ". Thicker than the countersunk head the maker draws"
+        return f"Pan: <i>{', '.join(shafts)}</i><small>{why}</small>"
     fits = []
     for name, sizes in (("Pan", PAN), ("Hex", HEX)):
         ok = [f"M{d:g}" for d, flats, corners, thick in sizes if f"M{d:g}" in shafts and flats >= lo and corners <= hi and thick <= (p["head_t"] or 99)]
