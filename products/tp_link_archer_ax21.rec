@@ -5,7 +5,7 @@ kind: product
 link: https://www.tp-link.com/us/products/details/archer-ax21.html | TP-Link product page
 spacing: 197.65
 screw: M3.5
-maker_screw: Thread under 4 mm, at least 20 mm long
+maker_screw: At least 20 mm long, drawn with a rounded head
 head_min: 4.5
 head_max: 10
 head_t: 3
@@ -18,6 +18,8 @@ standoff: 3
 body_w: 261.1
 body_h: 126.4
 slot_top: 46.8
+shaft_max: 4
+screw_out: 9
 basis: manual
 size_source: https://www.tp-link.com/us/document/109182/ | TP-Link installation guide
-notes: A plate 3 mm behind the wall stops the screw heads, so there is little room. Keyhole sizes are from TP-Link's drawing. The body and slot positions are scaled from it, good to about 1 mm
+notes: A plate 3 mm behind the wall stops the screw heads, so there is little room. Keyhole sizes are from TP-Link's drawing. The body and slot positions are scaled from it, good to about 1 mm. The guide's text says 9 mm from the wall to the front of the head. Its drawing says more than 6, which leaves out the 3 mm feet

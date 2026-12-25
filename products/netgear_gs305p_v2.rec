@@ -6,6 +6,8 @@ spacing: 38.9
 screw: M4
 maker_screw: Supplied, "4.2 mm in diameter, 25 mm in length"
 screw_out: 3.2
+shaft_min: 4.2
+shaft_max: 4.2
 basis: manual
 size_source: https://www.downloads.netgear.com/files/GDC/GS305Pv2/GS305Pv2_GS305PP_IG_EN.pdf | GS305Pv2 and GS305PP installation guide
 notes: Screw size is a guess: the manual says 4.2 mm diameter which we read as the thread

@@ -4,7 +4,7 @@ product: Archer BE3600 Pro v1.6
 kind: product
 spacing: 157
 screw: M3.5
-maker_screw: At least 16 mm long
+maker_screw: At least 16 mm long, drawn with a rounded head
 head_min: 5.52
 head_max: 9.95
 head_t: 3
@@ -17,6 +17,7 @@ standoff: 1.3
 body_w: 271
 body_h: 138.8
 slot_top: 12.9
+screw_out: 6.9
 basis: manual
 size_source: https://www.tp-link.com/us/document/107360/ | TP-Link installation guide
-notes: A plate 3 mm behind the wall stops the screw heads, so there is little room. Keyhole sizes are from TP-Link's drawing. The body and slot positions are scaled from it, good to about 1 mm
+notes: A plate 3 mm behind the wall stops the screw heads, so there is little room. Keyhole sizes are from TP-Link's drawing. The body and slot positions are scaled from it, good to about 1 mm. The guide's text says 3 mm from the wall to the front of the head, but that would not clear the case. Its drawing says more than 6.9, which is given here

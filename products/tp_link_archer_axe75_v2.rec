@@ -4,7 +4,7 @@ product: Archer AXE75 v2
 kind: product
 spacing: 143.9
 screw: M3.5
-maker_screw: At least 11 mm long
+maker_screw: At least 11 mm long, drawn with a rounded head
 head_min: 5.52
 head_max: 9.5
 head_t: 3
@@ -17,6 +17,7 @@ standoff: 3
 body_w: 272.5
 body_h: 147.2
 slot_top: 43.5
+screw_out: 8
 basis: manual
 size_source: https://www.tp-link.com/us/document/111343/ | TP-Link installation guide
 notes: A plate 3 mm behind the wall stops the screw heads, so there is little room. Keyhole sizes are from TP-Link's drawing. The body and slot positions are scaled from it, good to about 1 mm

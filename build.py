@@ -27,7 +27,7 @@ STAND_IN_WALL = 4   # what the .scad files use when wall_t is not known
 MOUNT_DROP = 56     # how far a row mount reaches below the top end of the slots, with medium strips
 WALLS = 4   # enough to make the posts solid
 MODELS = ("row_mount", "ring_mount", "fit_test", "outline", "drill_guide")
-SIZES = ("posts", "spacing", "ring_d", "hole_d", "slot_w", "slot_len", "wall_t", "head_min", "head_max", "head_t", "screw_gap", "screw_out", "max_depth", "standoff",
+SIZES = ("posts", "spacing", "ring_d", "hole_d", "slot_w", "slot_len", "wall_t", "shaft_min", "shaft_max", "head_min", "head_max", "head_t", "screw_gap", "screw_out", "max_depth", "standoff",
          "body_w", "body_h", "body_r", "slot_top")
 
 
@@ -85,7 +85,7 @@ def load():
         if "screw" in p:
             p["hole_d"], p["slot_w"] = (p[k] or typical for k, typical in zip(("hole_d", "slot_w"), SCREWS[p["screw"]]))
         # The maker's own screw fits, so however far it reaches in is clear. Without its full length, add a thin head to the wall
-        p["clear"] = p["screw_out"] or (p["wall_t"] + THIN_HEAD if p["wall_t"] and p["basis"] == "manual" else None)
+        p["clear"] = p["screw_out"] and p["screw_out"] - (p["standoff"] or 0) or (p["wall_t"] + THIN_HEAD if p["wall_t"] and p["basis"] == "manual" else None)
         if p["wall_t"] is None and p["screw_out"]:
             p["wall_t"] = p["screw_out"] - THIN_HEAD   # any thicker and the maker's screw would not hook on
             p["guessed"].append("wall_t")
@@ -214,6 +214,11 @@ def post_depth(p):
     return (p["wall_t"] or STAND_IN_WALL) + 0.5 + sum(head_shape(p))
 
 
+def wide(lo, hi):
+    """A size range in words"""
+    return "-" if hi is None else f"under {hi:g} mm" if lo is None else f"{hi:g} mm" if lo == hi else f"{lo:g} to {hi:g} mm"
+
+
 def maker_screw(p):
     """What the manual says about the screw, to compare with our post"""
     lo, hi, thick = p["head_min"], p["head_max"], p["head_t"]
@@ -221,7 +226,8 @@ def maker_screw(p):
     if lo:
         head = f"Head {lo:g} mm wide" if lo == hi else f"Head {lo:g} to {hi:g} mm wide"
         head += f", {'' if lo == hi else 'up to '}{thick:g} mm thick" if thick else ""
-    return "<br>".join(html.escape(x) for x in (p.get("maker_screw"), head) if x)
+    shaft = f"Shaft {wide(p['shaft_min'], p['shaft_max'])} wide" if p["shaft_max"] else ""
+    return "<br>".join(html.escape(x) for x in (p.get("maker_screw"), shaft, head) if x)
 
 
 def side_view(p):
@@ -482,7 +488,7 @@ def screws(products):
     groups = {}
     for p in products:
         if p["basis"] == "manual":
-            says = tuple(p.get(k) for k in ("maker_screw", "head_min", "head_max", "head_t", "screw_gap", "screw_out"))
+            says = tuple(p.get(k) for k in ("maker_screw", "shaft_min", "shaft_max", "head_min", "head_max", "head_t", "screw_gap", "screw_out"))
             groups.setdefault((p.get("maker", ""), says), []).append(p)
 
     def mm(x):
@@ -494,11 +500,10 @@ def screws(products):
         if not any(says):
             silent.append(f"{html.escape(maker)} {names}")
             continue
-        screw, lo, hi, thick, gap, out = says
-        wide = mm(lo) if lo == hi else f"{lo:g} to {hi:g} mm"
+        screw, thin, fat, lo, hi, thick, gap, out = says
         rows += (f"<tr><td><b>{html.escape(maker)}</b><small>{names}</small></td><td>{html.escape(screw or '-')}</td>"
-                 f"<td style=\"white-space: nowrap\">{wide}</td><td>{mm(thick)}</td><td>{mm(gap)}</td><td>{mm(out)}</td></tr>\n")
-    return ("<tr><th>Product</th><th>Screw</th><th>Head width</th><th>Head thickness, at most</th><th>Wall to back of head</th><th>Wall to front of head</th></tr>\n" + rows, "; ".join(silent))
+                 f"<td>{wide(thin, fat).capitalize()}</td><td>{wide(lo, hi)}</td><td>{mm(thick)}</td><td>{mm(gap)}</td><td>{mm(out)}</td></tr>\n")
+    return ("<tr><th>Product</th><th>Screw</th><th>Shaft width</th><th>Head width</th><th>Head thickness, at most</th><th>Wall to back of head</th><th>Wall to front of head</th></tr>\n" + rows, "; ".join(silent))
 
 
 def button(p, what, name):
@@ -525,7 +530,8 @@ def product_page(p):
     facts.append(("Screw the maker asks for", maker_screw(p) or "Not recorded"))
     for k, name in (("screw_gap", "Wall to back of its head"), ("screw_out", "Wall to front of its head")):
         if p[k]:
-            facts.append((name, f"{p[k]:g} mm, from the manual"))
+            feet = f"<small>Includes the object's {p['standoff']:g} mm feet</small>" if k == "screw_out" and p["standoff"] else ""
+            facts.append((name, f"{p[k]:g} mm, from the manual{feet}"))
     facts.append(("Our printed post's head", f"{p['slot_w'] - 0.8 + 2 * head_shape(p)[0]:.1f} mm wide, {sum(head_shape(p)):.1f} mm thick"))
     if has_outline(p):
         corners = f", {p['body_r']:g} mm corners" if p["body_r"] else ""

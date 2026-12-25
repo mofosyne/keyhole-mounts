@@ -6,5 +6,7 @@ link: https://davisinstruments.com/product/vantage-vue-wireless-console-receiver
 spacing: 125
 screw: M3.5
 maker_screw: Supplied, No. 6 x 1 inch pan head
+shaft_min: 3.5
+shaft_max: 3.5
 basis: manual
 size_source: https://www.agri-tech.co.uk/uploads/Davis_Vantage_Vue_Console_Manual.pdf | Vantage Vue console manual | Copy hosted by a reseller

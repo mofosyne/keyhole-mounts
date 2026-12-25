@@ -4,7 +4,7 @@ product: Archer AX1300
 kind: product
 spacing: 161.85
 screw: M3.5
-maker_screw: At least 9.7 mm long
+maker_screw: At least 9.7 mm long, drawn with a rounded head
 head_min: 4.8
 head_max: 8.34
 head_t: 3
@@ -17,6 +17,7 @@ standoff: 1.8
 body_w: 216.9
 body_h: 115.8
 slot_top: 34.3
+screw_out: 9
 basis: manual
 size_source: https://www.tp-link.com/us/document/121225/ | TP-Link installation guide
-notes: A plate 3 mm behind the wall stops the screw heads, so there is little room. Keyhole sizes are from TP-Link's drawing. The body and slot positions are scaled from it, good to about 1 mm
+notes: A plate 3 mm behind the wall stops the screw heads, so there is little room. Keyhole sizes are from TP-Link's drawing. The body and slot positions are scaled from it, good to about 1 mm. The guide's text says the screw should be at least 6.7 mm long, its drawing says 9.7. The longer one is given here

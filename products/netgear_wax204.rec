@@ -6,5 +6,7 @@ spacing: 105
 screw: M3
 maker_screw: M3, 20 mm long
 screw_out: 4.8
+shaft_min: 3
+shaft_max: 3
 basis: manual
 size_source: https://www.manualslib.com/manual/2086657/Netgear-Wax204.html?page=246 | WAX204 user manual on ManualsLib
