@@ -1,5 +1,5 @@
 <h1>Screws makers ask for</h1>
-<p>What each manual says about the screws to hang the product on. A dash means we have not found it in the manual. Each product page links to its source.</p>
+<p>What each manual says about the screws to hang the product on. A dash means we have not found it in the manual. Sizes in <i>italics</i> are our estimate, not the maker's. Each product page links to its source.</p>
 <p>Few manuals give the whole picture. Most give a size or a head width but not both, and hardly any name the type of screw.</p>
 <p>You do not screw it in all the way, because the case has to slip over the head and hang on the thread behind it. Manuals say how far to stop in one of two ways:</p>
 <ul>
@@ -20,7 +20,13 @@
 <div class="wrap"><table>
 @MAKER_SCREWS@</table></div>
 <p>Words in quotes are the manual's own. NETGEAR's "6.5 mm in diameter" does not say which part of the screw it means. We read it as the head, because a 6.5 mm thread would be far too big. Linksys says to leave 3 mm of the head exposed, which could mean either distance. We took it as the front, as that leaves less room. The "3-5 mm" in its drawing has no label either, and we read it as the shaft.</p>
-<p><b>No screw details found:</b> @SILENT@.</p>
+<h2>How we estimate a missing shaft width</h2>
+<ul>
+<li><b>From the slot:</b> the shaft has to slide in it. TP-Link allows 4 mm in the AX21's 4.5 mm slot, so we leave the same 0.5 mm. The exception is Ecowitt's GW3000, where a common 3 mm screw still fits its 3.3 mm slot. This is the widest that fits, and a thinner screw is fine if its head is still wider than the slot.</li>
+<li><b>From the head:</b> about half its width. Zyxel's GS1200 screw is 3 mm with a 6 mm head.</li>
+<li><b>From similar screws:</b> what the same maker asks for on a related product, or the usual size for that head. This is the weakest of the three.</li>
+</ul>
+<p>Try the screw in the slot before you drill.</p>
 
 <h2>Numbered screws in millimetres</h2>
 <p>The number is the width of the shaft across its thread, not the head. We used these to fill in the shaft column. Heads vary with the type of screw, so measure yours.</p>

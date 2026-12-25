@@ -486,27 +486,36 @@ def positions(products):
     return f"<tr><th>Product</th><th>Across</th><th>Down</th><th>How we know</th></tr>\n{rows}"
 
 
+def likely_shaft(p):
+    """Our estimate of the screw's shaft width, for a manual that does not give one"""
+    reading = float(p["screw"][1:])
+    if "slot_w" not in p["guessed"]:
+        return f"Up to {round(max(p['slot_w'] - 0.5, reading), 1):g} mm", "from the slot"   # TP-Link leaves 0.5 mm on the AX21
+    if p["head_min"]:
+        return f"{wide(p['head_min'] / 2, p['head_max'] / 2)}".capitalize(), "from the head"   # as on the GS1200
+    return f"About {reading:g} mm", "from similar screws"
+
+
 def screws(products):
     """What the makers' manuals say about screws. Products with the same instructions share a row"""
     groups = {}
     for p in products:
         if p["basis"] == "manual":
             says = tuple(p.get(k) for k in ("maker_screw", "shaft_min", "shaft_max", "head_min", "head_max", "head_t", "screw_gap", "screw_out"))
-            groups.setdefault((p.get("maker", ""), says), []).append(p)
+            guess = None if p["shaft_max"] else likely_shaft(p)
+            groups.setdefault((p.get("maker", ""), says, guess), []).append(p)
 
     def mm(x):
         return "-" if x is None else f"{x:g} mm"
 
-    rows, silent = "", []
-    for (maker, says), group in groups.items():
+    rows = ""
+    for (maker, says, guess), group in groups.items():
         names = ", ".join(f'<a href="products/{p["id"]}/">{html.escape(p["product"])}</a>' for p in group)
-        if not any(says):
-            silent.append(f"{html.escape(maker)} {names}")
-            continue
         screw, thin, fat, lo, hi, thick, gap, out = says
+        shaft = f"<i>{guess[0]}</i><small>Our estimate, {guess[1]}</small>" if guess else wide(thin, fat).capitalize()
         rows += (f"<tr><td><b>{html.escape(maker)}</b><small>{names}</small></td><td>{html.escape(screw or '-')}</td>"
-                 f"<td>{wide(thin, fat).capitalize()}</td><td>{wide(lo, hi)}</td><td>{mm(thick)}</td><td>{mm(gap)}</td><td>{mm(out)}</td></tr>\n")
-    return ("<tr><th>Product</th><th>Screw</th><th>Shaft width</th><th>Head width</th><th>Head thickness, at most</th><th>Wall to back of head</th><th>Wall to front of head</th></tr>\n" + rows, "; ".join(silent))
+                 f"<td>{shaft}</td><td>{wide(lo, hi)}</td><td>{mm(thick)}</td><td>{mm(gap)}</td><td>{mm(out)}</td></tr>\n")
+    return "<tr><th>Product</th><th>Screw</th><th>Shaft width</th><th>Head width</th><th>Head thickness, at most</th><th>Wall to back of head</th><th>Wall to front of head</th></tr>\n" + rows
 
 
 def button(p, what, name):
@@ -640,12 +649,12 @@ def site(products):
         (folder(p) / "index.html").write_text(product_page(p), encoding="utf-8")
         (folder(p) / f"{p['id']}-paper.html").write_text(paper_guide(p), encoding="utf-8")
     options = "".join(f'<option value="{p["id"]}">{html.escape(p["name"])}</option>' for p in products)
-    screw_rows, silent = screws(products)
+    screw_rows = screws(products)
     presets = "".join(f"<tr><td>{name}</td><td>{hole:g}</td><td>{slot:g}</td></tr>\n" for name, (hole, slot) in SCREWS.items())
     for name, title in (("custom", "Make your own"), ("howto", "How to"), ("about", "About"), ("alternatives", "Alternatives"), ("positions", "Where keyholes sit"), ("screws", "Screws makers ask for"), ("contribute", "Contribute")):
         body = (ROOT / "web" / f"{name}.html").read_text(encoding="utf-8")
         for mark, value in (("@REPO@", REPO), ("@OPTIONS@", options), ("@SCREWS@", presets), ("@POSITIONS@", positions(products)),
-                            ("@MAKER_SCREWS@", screw_rows), ("@SILENT@", silent)):
+                            ("@MAKER_SCREWS@", screw_rows)):
             body = body.replace(mark, value)
         (SITE / f"{name}.html").write_text(page(f"{title} - keyhole-mounts", body, here=f"{name}.html"), encoding="utf-8")
     (SITE / "index.html").write_text(index(products), encoding="utf-8")
