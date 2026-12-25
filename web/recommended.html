@@ -1,0 +1,57 @@
+<h1>Recommended keyhole</h1>
+<p>Designing something to hang on a wall? Cut this keyhole in the back, and it fits our printed mounts and ordinary screws. It is our suggestion, not a standard.</p>
+<div class="drawings">
+<figure><svg class="close" viewBox="0 0 300 300" role="img" aria-label="The keyhole from the back: an 8 mm round hole with a 4 mm slot above it, 11 mm from the centre of the hole to the end of the slot">
+<path class="faint" d="M50 90A50 50 0 0 1 150 90V180A50 50 0 0 1 50 180Z"/>
+<path class="hole" d="M80 145.4V90A20 20 0 0 1 120 90V145.4A40 40 0 1 1 80 145.4Z"/>
+<path class="centre" d="M40 180H215M100 60V235"/>
+<path d="M80 28H120M80 23v10M120 23v10"/><text x="100" y="18" text-anchor="middle">4 mm slot</text>
+<path d="M60 252H140M60 247v10M140 247v10"/><text x="100" y="272" text-anchor="middle">8 mm hole</text>
+<path d="M200 70V180M195 70h10M195 180h10"/><text x="209" y="130">11 mm</text>
+</svg><figcaption>From the back. Dashed: clear space inside, 10 mm wide.</figcaption></figure>
+<figure><svg class="close" viewBox="0 0 300 300" role="img" aria-label="From the side: a 3 mm wall with 5 mm of clear space behind it, and our printed post hooked over the wall">
+<path class="hole" d="M90 30H120V70H90ZM90 220H120V260H90Z"/>
+<path class="post" d="M60 60H90V70H125L144 65H154V135H144L125 130H90V200H60Z"/>
+<path class="limit" d="M170 30V260"/>
+<path d="M90 278H120M90 273v10M120 273v10"/><text x="84" y="283" text-anchor="end">3 mm wall</text>
+<path d="M120 20H170M120 15v10M170 15v10"/><text x="145" y="10" text-anchor="middle">5 mm clear</text>
+<text x="178" y="105">Our post</text><text x="178" y="150">First thing</text><text x="178" y="167">inside</text>
+</svg><figcaption>From the side, hanging. Blue-green: our printed post.</figcaption></figure>
+</div>
+<table class="facts">
+<tr><th>Round hole</th><td>8 mm</td></tr>
+<tr><th>Slot</th><td>4 mm wide, pointing up. 11 mm from the centre of the hole to the end of the slot</td></tr>
+<tr><th>Wall the keyhole is cut in</th><td>3 mm thick. For 2 to 4 mm, change <code>wall_t</code> in the mount to match</td></tr>
+<tr><th>Clear space behind that wall</th><td>5 mm deep, 10 mm wide<small>Our post needs 3.4 mm of the depth. The rest is for screws that stick out too far</small></td></tr>
+<tr><th>How many</th><td>Two side by side, 100 mm apart. 75 mm if it is too narrow for that</td></tr>
+<tr><th>Size of the object</th><td>At least 125 mm wide for 100 mm, or 100 mm wide for 75 mm, and 70 mm from the top of the slots to its bottom edge. That hides our mount and its strips</td></tr>
+<tr><th>Screws it takes</th><td>M3 or M3.5 pan head, or a No. 6 pan head wood screw. No. 8 is too tight</td></tr>
+</table>
+
+<h2>Downloads</h2>
+<div class="wrap"><table>
+<tr><th></th><th>100 mm apart</th><th>75 mm apart</th></tr>
+<tr><td><b>Keyholes to cut out</b><small>Subtract it in your CAD program, or add it as a negative volume in PrusaSlicer. Its flat ends poke 1 mm out of the back</small></td><td><a href="recommended/recommended_100mm-keyhole.stl" download>STL</a> | <a href="recommended/recommended_100mm-keyhole.scad" download>OpenSCAD</a></td><td><a href="recommended/recommended_75mm-keyhole.stl" download>STL</a> | <a href="recommended/recommended_75mm-keyhole.scad" download>OpenSCAD</a></td></tr>
+<tr><td><b>Strip mount to match</b><small>The 3MF has the number of walls set for PrusaSlicer</small></td><td><a href="recommended/recommended_100mm-mount.3mf" download>3MF</a> | <a href="recommended/recommended_100mm-mount.stl" download>STL</a> | <a href="recommended/recommended_100mm-mount.scad" download>OpenSCAD</a></td><td><a href="recommended/recommended_75mm-mount.3mf" download>3MF</a> | <a href="recommended/recommended_75mm-mount.stl" download>STL</a> | <a href="recommended/recommended_75mm-mount.scad" download>OpenSCAD</a></td></tr>
+<tr><td><b>Drill guide, for screws</b></td><td><a href="recommended/recommended_100mm-guide.stl" download>STL</a></td><td><a href="recommended/recommended_75mm-guide.stl" download>STL</a></td></tr>
+<tr><td><b>Fit test</b><small>One post, to try first</small></td><td colspan="2"><a href="recommended/recommended_100mm-test.3mf" download>3MF</a> | <a href="recommended/recommended_100mm-test.stl" download>STL</a>, the same for both</td></tr>
+</table></div>
+<p>Want one keyhole, or other sizes? Change them in <a href="keyhole.scad" download>keyhole.scad</a>.</p>
+
+<h2>Tips</h2>
+<ul>
+<li>Put the keyholes level with each other, and above the object's middle so it does not tip forward.</li>
+<li>Print the object so the wall with the keyholes is flat on the bed. The pocket behind is then a short bridge that needs no supports.</li>
+<li>Make that wall solid. It carries all the weight.</li>
+<li>Rubber feet or anything else that sticks out of the back holds the object off the wall. Leave them off, or set <code>standoff</code> in the mount.</li>
+<li>Say in your description how far apart the keyholes are, what screw to use and where they sit. Hardly any manual does all three.</li>
+</ul>
+
+<h2>Why these sizes</h2>
+<ul>
+<li><b>8 mm hole and 4 mm slot:</b> suits a No. 6 screw, and is the same as <a href="products/boklu_trmnl_7_5_case/">boklu's TRMNL case</a>. That is the one keyhole where someone has confirmed that our mount fits.</li>
+<li><b>100 and 75 mm:</b> shared by the most products in <a href="spacings.html">our list</a>, and by VESA screen mounts.</li>
+<li><b>11 mm slot:</b> the head slides completely clear of the round hole, so a knock is less likely to lift it out.</li>
+<li><b>5 mm of depth:</b> lets our post have its full thickness head. Some bought products ask for thinner heads, and then we have to make the head thinner and weaker.</li>
+</ul>
+<p>We checked in OpenSCAD that the post goes in, slides down without touching and then holds. Nobody has printed this exact set yet, and nothing here is load tested. If you do, <a href="@REPO@/issues">tell us how it went</a>.</p>

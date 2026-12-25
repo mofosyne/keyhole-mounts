@@ -26,7 +26,7 @@ THIN_HEAD = 1.5     # a thin screw head. Real ones are usually thicker, so sums 
 STAND_IN_WALL = 4   # what the .scad files use when wall_t is not known
 MOUNT_DROP = 56     # how far a row mount reaches below the top end of the slots, with medium strips
 WALLS = 4   # enough to make the posts solid
-MODELS = ("row_mount", "ring_mount", "fit_test", "outline", "drill_guide")
+MODELS = ("row_mount", "ring_mount", "fit_test", "outline", "drill_guide", "keyhole")
 SIZES = ("posts", "spacing", "ring_d", "hole_d", "slot_w", "slot_len", "wall_t", "shaft_min", "shaft_max", "head_min", "head_max", "head_t", "screw_gap", "screw_out", "max_depth", "standoff",
          "body_w", "body_h", "body_r", "slot_top")
 
@@ -112,7 +112,7 @@ def all_records():
 
 
 def folder(p):
-    return SITE / "products" / p["id"]
+    return SITE / p.get("folder", f"products/{p['id']}")
 
 
 def standalone(model):
@@ -172,6 +172,21 @@ def make_all(p):
         make("outline", "outline", p, spacing=p["spacing"], hole_d=p["hole_d"], slot_w=p["slot_w"],
              body_w=p["body_w"], body_h=p["body_h"], body_r=p["body_r"] or 0, slot_top=p["slot_top"])
     make("guide", "drill_guide", p, posts=p["posts"], ring_d=p["ring_d"] or p["spacing"])
+
+
+def recommended():
+    """The keyhole we suggest to people designing their own things, as mounts to match. Sizes are the ones keyhole.scad uses"""
+    sizes = {k: float(v) for k, v in re.findall(r"(?m)^(\w+) = ([\d.]+);", (ROOT / "keyhole.scad").read_text(encoding="utf-8"))}
+    return [{"id": f"recommended_{spacing}mm", "name": f"Recommended keyholes, {spacing} mm apart", "folder": "recommended", "spacing": spacing, "sizes": sizes} for spacing in (75, 100)]
+
+
+def make_recommended(p):
+    s = p["sizes"]
+    make("keyhole", "keyhole", p, spacing=p["spacing"])
+    make("mount", "row_mount", p, spacing=p["spacing"], hole_d=s["hole_d"], slot_w=s["slot_w"], wall_t=s["wall_t"], max_depth=s["wall_t"] + s["room"])
+    make("guide", "drill_guide", p, posts=2, ring_d=p["spacing"])
+    if p["spacing"] == 100:
+        make("test", "fit_test", p, hole_d=s["hole_d"], slot_w=s["slot_w"], wall_t=s["wall_t"], max_depth=s["wall_t"] + s["room"])
 
 
 def arrangement(p):
@@ -421,7 +436,7 @@ def page(title, body, here, up=""):
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(title)}</title><link rel="stylesheet" href="{up}style.css"></head><body>
 <nav><b>keyhole-mounts</b>{menu}<a href="{REPO}">GitHub</a></nav>
-{body}<footer><a href="{up}about.html">About this project, and how AI was used</a> | <a href="{up}alternatives.html">Alternatives</a> | <a href="{up}positions.html">Where keyholes sit</a> | <a href="{up}screws.html">Screws makers ask for</a> | <a href="{up}spacings.html">Common spacings</a></footer></body></html>
+{body}<footer><a href="{up}about.html">About this project, and how AI was used</a> | <a href="{up}alternatives.html">Alternatives</a> | <a href="{up}positions.html">Where keyholes sit</a> | <a href="{up}screws.html">Screws makers ask for</a> | <a href="{up}spacings.html">Common spacings</a> | <a href="{up}recommended.html">Recommended keyhole</a></footer></body></html>
 """
 
 
@@ -712,10 +727,11 @@ def product_page(p):
 
 def site(products):
     shutil.rmtree(SITE, ignore_errors=True)
-    for p in products:
-        folder(p).mkdir(parents=True)
+    for p in products + recommended():
+        folder(p).mkdir(parents=True, exist_ok=True)
     with ThreadPoolExecutor(os.cpu_count()) as pool:   # OpenSCAD is the slow part, so run a few at once
         list(pool.map(make_all, products))
+        list(pool.map(make_recommended, recommended()))
     for p in products:
         thumbnail(folder(p) / f"{p['id']}-mount.scad")
         (folder(p) / "index.html").write_text(product_page(p), encoding="utf-8")
@@ -724,7 +740,7 @@ def site(products):
     screw_rows = screws(products)
     iso_heads = "".join(f"<tr><td>M{a[0]:g}</td><td>{a[1]:g} mm</td><td>{a[3]:g} mm</td><td>{b[1]:g} mm, {b[2]:g} across the corners</td><td>{b[3]:g} mm</td><td>{c[1]:g} mm</td><td>{c[3]:g} mm</td></tr>\n" for a, b, c in zip(PAN, HEX, CSK))
     presets = "".join(f"<tr><td>{name}</td><td>{hole:g}</td><td>{slot:g}</td></tr>\n" for name, (hole, slot) in SCREWS.items())
-    for name, title in (("custom", "Make your own"), ("howto", "How to"), ("about", "About"), ("alternatives", "Alternatives"), ("positions", "Where keyholes sit"), ("screws", "Screws makers ask for"), ("spacings", "Common spacings"), ("contribute", "Contribute")):
+    for name, title in (("custom", "Make your own"), ("howto", "How to"), ("about", "About"), ("alternatives", "Alternatives"), ("positions", "Where keyholes sit"), ("screws", "Screws makers ask for"), ("spacings", "Common spacings"), ("recommended", "Recommended keyhole"), ("contribute", "Contribute")):
         body = (ROOT / "web" / f"{name}.html").read_text(encoding="utf-8")
         for mark, value in (("@REPO@", REPO), ("@OPTIONS@", options), ("@SCREWS@", presets), ("@POSITIONS@", positions(products)),
                             ("@MAKER_SCREWS@", screw_rows), ("@ISO_HEADS@", iso_heads), ("@SPACINGS@", spacings(products))):

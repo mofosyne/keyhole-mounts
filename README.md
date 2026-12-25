@@ -11,6 +11,7 @@ Getting two screws in exactly the right place is annoying, and renters often can
 | [`fit_test.scad`](fit_test.scad) | One post on a small pad, to try before printing a mount |
 | [`outline.scad`](outline.scad) | Optional. Slips over a row mount's posts to show where the object will sit, so you can get it level before sticking |
 | [`drill_guide.scad`](drill_guide.scad) | Holes at the right spacing, for hanging on ordinary screws instead |
+| [`keyhole.scad`](keyhole.scad) | For your own designs: the shape to cut out of the back of something, so it hangs on these mounts |
 
 The strip mounts stick to the wall with adhesive strips, sized for Command medium picture hanging strips by default. No drilling.
 
