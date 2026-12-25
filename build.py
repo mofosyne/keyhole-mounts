@@ -486,14 +486,43 @@ def positions(products):
     return f"<tr><th>Product</th><th>Across</th><th>Down</th><th>How we know</th></tr>\n{rows}"
 
 
+# Metric screws: thread, then head width, width across the corners and thickness, at most.
+# Pan heads are ISO 7045, with DIN 7985 for the thickness of M3.5. Hex heads are ISO 4017
+PAN = ((2, 4, 4, 1.6), (2.5, 5, 5, 2.1), (3, 5.6, 5.6, 2.4), (3.5, 7, 7, 2.7), (4, 8, 8, 3.1), (5, 9.5, 9.5, 3.7), (6, 12, 12, 4.6))
+HEX = ((2, 4, 4.32, 1.4), (2.5, 5, 5.45, 1.7), (3, 5.5, 6.01, 2), (3.5, 6, 6.58, 2.4), (4, 7, 7.66, 2.8), (5, 8, 8.79, 3.5), (6, 10, 11.05, 4))
+
+
 def likely_shaft(p):
-    """Our estimate of the screw's shaft width, for a manual that does not give one"""
+    """Our estimate of the screw's shaft width, for a manual that does not give one: thinnest, widest and how we got it"""
     reading = float(p["screw"][1:])
     if "slot_w" not in p["guessed"]:
-        return f"Up to {round(max(p['slot_w'] - 0.5, reading), 1):g} mm", "from the slot"   # TP-Link leaves 0.5 mm on the AX21
+        return None, round(max(p["slot_w"] - 0.5, reading), 1), "from the slot"   # TP-Link leaves 0.5 mm on the AX21
     if p["head_min"]:
-        return f"{wide(p['head_min'] / 2, p['head_max'] / 2)}".capitalize(), "from the head"   # as on the GS1200
-    return f"About {reading:g} mm", "from similar screws"
+        return p["head_min"] / 2, p["head_max"] / 2, "from the head"   # as on the GS1200
+    return reading, reading, "from similar screws"
+
+
+def iso_screws(p):
+    """The metric screws that fit, by shaft and, where we know its limits, by head"""
+    if p["shaft_max"]:
+        thin, fat = p["shaft_min"], p["shaft_max"]
+        fat += 0.1 if thin else -0.1   # a 2.9 mm screw is as good as M3, but "under 4 mm" rules out M4
+    else:
+        thin, fat, _ = likely_shaft(p)
+    real = "hole_d" not in p["guessed"]
+    lo, hi = p["head_min"] or (p["slot_w"] if real else None), p["head_max"] or (p["hole_d"] if real else None)
+    if lo and lo == hi:
+        lo -= 0.5   # one size is the screw in the box, not a limit
+    shafts = [f"M{s[0]:g}" for s in PAN if (thin or 0) - 0.2 <= s[0] <= fat]
+    if not lo:
+        return f"{' or '.join(shafts)}<small>By shaft only, the head is not in the manual</small>"
+    fits = []
+    for name, sizes in (("Pan", PAN), ("Hex", HEX)):
+        ok = [f"M{d:g}" for d, flats, corners, thick in sizes if f"M{d:g}" in shafts and flats >= lo and corners <= hi and thick <= (p["head_t"] or 99)]
+        fits.append(f"{name}: {', '.join(ok) or 'none'}")
+    if all(x.endswith("none") for x in fits):
+        return f"None<small>{' or '.join(shafts)} by shaft, but the heads are the wrong size</small>"
+    return "<br>".join(fits)
 
 
 def screws(products):
@@ -503,19 +532,19 @@ def screws(products):
         if p["basis"] == "manual":
             says = tuple(p.get(k) for k in ("maker_screw", "shaft_min", "shaft_max", "head_min", "head_max", "head_t", "screw_gap", "screw_out"))
             guess = None if p["shaft_max"] else likely_shaft(p)
-            groups.setdefault((p.get("maker", ""), says, guess), []).append(p)
+            groups.setdefault((p.get("maker", ""), says, guess, iso_screws(p)), []).append(p)
 
     def mm(x):
         return "-" if x is None else f"{x:g} mm"
 
     rows = ""
-    for (maker, says, guess), group in groups.items():
+    for (maker, says, guess, iso), group in groups.items():
         names = ", ".join(f'<a href="products/{p["id"]}/">{html.escape(p["product"])}</a>' for p in group)
         screw, thin, fat, lo, hi, thick, gap, out = says
-        shaft = f"<i>{guess[0]}</i><small>Our estimate, {guess[1]}</small>" if guess else wide(thin, fat).capitalize()
+        shaft = f"<i>{'Up to' if guess[0] is None else 'About'} {wide(guess[0] or guess[1], guess[1])}</i><small>Our estimate, {guess[2]}</small>" if guess else wide(thin, fat).capitalize()
         rows += (f"<tr><td><b>{html.escape(maker)}</b><small>{names}</small></td><td>{html.escape(screw or '-')}</td>"
-                 f"<td>{shaft}</td><td>{wide(lo, hi)}</td><td>{mm(thick)}</td><td>{mm(gap)}</td><td>{mm(out)}</td></tr>\n")
-    return "<tr><th>Product</th><th>Screw</th><th>Shaft width</th><th>Head width</th><th>Head thickness, at most</th><th>Wall to back of head</th><th>Wall to front of head</th></tr>\n" + rows
+                 f"<td>{iso}</td><td>{shaft}</td><td>{wide(lo, hi)}</td><td>{mm(thick)}</td><td>{mm(gap)}</td><td>{mm(out)}</td></tr>\n")
+    return "<tr><th>Product</th><th>What the maker says</th><th>ISO screws that fit</th><th>Shaft width</th><th>Head width</th><th>Head thickness, at most</th><th>Wall to back of head</th><th>Wall to front of head</th></tr>\n" + rows
 
 
 def button(p, what, name):
@@ -650,11 +679,12 @@ def site(products):
         (folder(p) / f"{p['id']}-paper.html").write_text(paper_guide(p), encoding="utf-8")
     options = "".join(f'<option value="{p["id"]}">{html.escape(p["name"])}</option>' for p in products)
     screw_rows = screws(products)
+    iso_heads = "".join(f"<tr><td>M{a[0]:g}</td><td>{a[1]:g} mm</td><td>{a[3]:g} mm</td><td>{b[1]:g} mm, {b[2]:g} across the corners</td><td>{b[3]:g} mm</td></tr>\n" for a, b in zip(PAN, HEX))
     presets = "".join(f"<tr><td>{name}</td><td>{hole:g}</td><td>{slot:g}</td></tr>\n" for name, (hole, slot) in SCREWS.items())
     for name, title in (("custom", "Make your own"), ("howto", "How to"), ("about", "About"), ("alternatives", "Alternatives"), ("positions", "Where keyholes sit"), ("screws", "Screws makers ask for"), ("contribute", "Contribute")):
         body = (ROOT / "web" / f"{name}.html").read_text(encoding="utf-8")
         for mark, value in (("@REPO@", REPO), ("@OPTIONS@", options), ("@SCREWS@", presets), ("@POSITIONS@", positions(products)),
-                            ("@MAKER_SCREWS@", screw_rows)):
+                            ("@MAKER_SCREWS@", screw_rows), ("@ISO_HEADS@", iso_heads)):
             body = body.replace(mark, value)
         (SITE / f"{name}.html").write_text(page(f"{title} - keyhole-mounts", body, here=f"{name}.html"), encoding="utf-8")
     (SITE / "index.html").write_text(index(products), encoding="utf-8")
