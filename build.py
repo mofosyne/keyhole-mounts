@@ -487,9 +487,10 @@ def positions(products):
 
 
 # Metric screws: thread, then head width, width across the corners and thickness, at most.
-# Pan heads are ISO 7045, with DIN 7985 for the thickness of M3.5. Hex heads are ISO 4017
+# Pan heads are ISO 7045, with DIN 7985 for the thickness of M3.5. Hex heads are ISO 4017. Countersunk heads are ISO 7046
 PAN = ((2, 4, 4, 1.6), (2.5, 5, 5, 2.1), (3, 5.6, 5.6, 2.4), (3.5, 7, 7, 2.7), (4, 8, 8, 3.1), (5, 9.5, 9.5, 3.7), (6, 12, 12, 4.6))
 HEX = ((2, 4, 4.32, 1.4), (2.5, 5, 5.45, 1.7), (3, 5.5, 6.01, 2), (3.5, 6, 6.58, 2.4), (4, 7, 7.66, 2.8), (5, 8, 8.79, 3.5), (6, 10, 11.05, 4))
+CSK = ((2, 3.8, 3.8, 1.2), (2.5, 4.7, 4.7, 1.5), (3, 5.5, 5.5, 1.65), (3.5, 7.3, 7.3, 2.35), (4, 8.4, 8.4, 2.7), (5, 9.3, 9.3, 2.7), (6, 11.3, 11.3, 3.3))
 
 
 def likely_shaft(p):
@@ -514,19 +515,21 @@ def iso_screws(p):
     if lo and lo == hi:
         lo -= 0.5   # one size is the screw in the box, not a limit
     shafts = [f"M{s[0]:g}" for s in PAN if (thin or 0) - 0.2 <= s[0] <= fat]
+    thickest, why = p["head_t"] or 99, ""
     if not lo:
-        # A pan head is the same size on a metric screw as on a tapping screw of that shaft, so if the maker's went in, so does ours
-        why = "Likely, from the maker's shaft width" if p["shaft_max"] else "Maybe, as the shaft is our estimate too"
-        if "countersunk" in p.get("maker_screw", ""):
-            why += ". Thicker than the countersunk head the maker draws"
-        return f"Pan: <i>{', '.join(shafts)}</i><small>{why}</small>"
-    fits = []
-    for name, sizes in (("Pan", PAN), ("Hex", HEX)):
-        ok = [f"M{d:g}" for d, flats, corners, thick in sizes if f"M{d:g}" in shafts and flats >= lo and corners <= hi and thick <= (p["head_t"] or 99)]
-        fits.append(f"{name}: {', '.join(ok) or 'none'}")
-    if all(x.endswith("none") for x in fits):
+        # Heads of one type are the same size on a metric screw as on a tapping screw of that shaft.
+        # So the head of the biggest screw the maker allows goes in, and anything no bigger does too
+        theirs = CSK if "countersunk" in p.get("maker_screw", "") else PAN
+        _, lo, hi, thickest = next(s for s in theirs if f"M{s[0]:g}" == shafts[-1])
+        lo, why = 0, "Likely, from the maker's shaft width" if p["shaft_max"] else "Maybe, as the shaft is our estimate too"
+    fits = {}
+    for name, sizes in (("Pan", PAN), ("Hex", HEX), ("Countersunk", CSK)):
+        fits[name] = [f"M{d:g}" for d, flats, corners, thick in sizes if f"M{d:g}" in shafts and flats >= lo and corners <= hi and thick <= thickest]
+    if not any(fits.values()):
         return f"None<small>{' or '.join(shafts)} by shaft, but the heads are the wrong size</small>"
-    return "<br>".join(fits)
+    if why:
+        return "<br>".join(f"{k}: " + (f"<i>{', '.join(v)}</i>" if v else "not sure") for k, v in fits.items()) + f"<small>{why}</small>"
+    return "<br>".join(f"{k}: {', '.join(v) or 'none'}" for k, v in fits.items())
 
 
 def screws(products):
@@ -683,7 +686,7 @@ def site(products):
         (folder(p) / f"{p['id']}-paper.html").write_text(paper_guide(p), encoding="utf-8")
     options = "".join(f'<option value="{p["id"]}">{html.escape(p["name"])}</option>' for p in products)
     screw_rows = screws(products)
-    iso_heads = "".join(f"<tr><td>M{a[0]:g}</td><td>{a[1]:g} mm</td><td>{a[3]:g} mm</td><td>{b[1]:g} mm, {b[2]:g} across the corners</td><td>{b[3]:g} mm</td></tr>\n" for a, b in zip(PAN, HEX))
+    iso_heads = "".join(f"<tr><td>M{a[0]:g}</td><td>{a[1]:g} mm</td><td>{a[3]:g} mm</td><td>{b[1]:g} mm, {b[2]:g} across the corners</td><td>{b[3]:g} mm</td><td>{c[1]:g} mm</td><td>{c[3]:g} mm</td></tr>\n" for a, b, c in zip(PAN, HEX, CSK))
     presets = "".join(f"<tr><td>{name}</td><td>{hole:g}</td><td>{slot:g}</td></tr>\n" for name, (hole, slot) in SCREWS.items())
     for name, title in (("custom", "Make your own"), ("howto", "How to"), ("about", "About"), ("alternatives", "Alternatives"), ("positions", "Where keyholes sit"), ("screws", "Screws makers ask for"), ("contribute", "Contribute")):
         body = (ROOT / "web" / f"{name}.html").read_text(encoding="utf-8")
