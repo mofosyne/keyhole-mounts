@@ -4,6 +4,7 @@ product: EdgeRouter 10X
 kind: product
 spacing: 190
 screw: M3
+screw_gap: 3
 basis: manual
 size_source: https://www.manualslib.com/manual/1566566/Ubiquiti-Edgerouter-10x.html?page=7 | Quick start manual on ManualsLib
 notes: Screw size is a guess

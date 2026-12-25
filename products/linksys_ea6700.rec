@@ -4,6 +4,7 @@ product: EA6700
 kind: product
 spacing: 82
 screw: M3.5
+maker_screw: "3-5 mm", unlabelled in the drawing but looks like the thread
 head_min: 7
 head_max: 8
 head_t: 2

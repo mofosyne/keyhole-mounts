@@ -27,7 +27,7 @@ STAND_IN_WALL = 4   # what the .scad files use when wall_t is not known
 MOUNT_DROP = 56     # how far a row mount reaches below the top end of the slots, with medium strips
 WALLS = 4   # enough to make the posts solid
 MODELS = ("row_mount", "ring_mount", "fit_test", "outline", "drill_guide")
-SIZES = ("posts", "spacing", "ring_d", "hole_d", "slot_w", "slot_len", "wall_t", "head_min", "head_max", "head_t", "screw_out", "max_depth", "standoff",
+SIZES = ("posts", "spacing", "ring_d", "hole_d", "slot_w", "slot_len", "wall_t", "head_min", "head_max", "head_t", "screw_gap", "screw_out", "max_depth", "standoff",
          "body_w", "body_h", "body_r", "slot_top")
 
 
@@ -482,7 +482,7 @@ def screws(products):
     groups = {}
     for p in products:
         if p["basis"] == "manual":
-            says = tuple(p.get(k) for k in ("maker_screw", "head_min", "head_max", "head_t", "screw_out"))
+            says = tuple(p.get(k) for k in ("maker_screw", "head_min", "head_max", "head_t", "screw_gap", "screw_out"))
             groups.setdefault((p.get("maker", ""), says), []).append(p)
 
     def mm(x):
@@ -494,11 +494,11 @@ def screws(products):
         if not any(says):
             silent.append(f"{html.escape(maker)} {names}")
             continue
-        screw, lo, hi, thick, out = says
+        screw, lo, hi, thick, gap, out = says
         wide = mm(lo) if lo == hi else f"{lo:g} to {hi:g} mm"
         rows += (f"<tr><td><b>{html.escape(maker)}</b><small>{names}</small></td><td>{html.escape(screw or '-')}</td>"
-                 f"<td style=\"white-space: nowrap\">{wide}</td><td>{mm(thick)}</td><td>{mm(out)}</td></tr>\n")
-    return ("<tr><th>Product</th><th>Screw</th><th>Head width</th><th>Head thickness, at most</th><th>Wall to front of head</th></tr>\n" + rows, "; ".join(silent))
+                 f"<td style=\"white-space: nowrap\">{wide}</td><td>{mm(thick)}</td><td>{mm(gap)}</td><td>{mm(out)}</td></tr>\n")
+    return ("<tr><th>Product</th><th>Screw</th><th>Head width</th><th>Head thickness, at most</th><th>Wall to back of head</th><th>Wall to front of head</th></tr>\n" + rows, "; ".join(silent))
 
 
 def button(p, what, name):
@@ -523,6 +523,9 @@ def product_page(p):
     if "screw" in p:
         facts.append(("Suits a screw about", f"{p['screw']}<small>Our reading</small>"))
     facts.append(("Screw the maker asks for", maker_screw(p) or "Not recorded"))
+    for k, name in (("screw_gap", "Wall to back of its head"), ("screw_out", "Wall to front of its head")):
+        if p[k]:
+            facts.append((name, f"{p[k]:g} mm, from the manual"))
     facts.append(("Our printed post's head", f"{p['slot_w'] - 0.8 + 2 * head_shape(p)[0]:.1f} mm wide, {sum(head_shape(p)):.1f} mm thick"))
     if has_outline(p):
         corners = f", {p['body_r']:g} mm corners" if p["body_r"] else ""
