@@ -177,16 +177,49 @@ def make_all(p):
 def recommended():
     """The keyhole we suggest to people designing their own things, as mounts to match. Sizes are the ones keyhole.scad uses"""
     sizes = {k: float(v) for k, v in re.findall(r"(?m)^(\w+) = ([\d.]+);", (ROOT / "keyhole.scad").read_text(encoding="utf-8"))}
-    return [{"id": f"recommended_{spacing}mm", "name": f"Recommended keyholes, {spacing} mm apart", "folder": "recommended", "spacing": spacing, "sizes": sizes} for spacing in (75, 100)]
+    return [{"id": id, "name": name, "folder": "recommended", "posts": posts, "spacing": spacing, "width": width, "sizes": sizes} for id, name, posts, spacing, width in (
+        ("recommended_100mm", "Two, 100 mm apart", 2, 100, 125),
+        ("recommended_75mm", "Two, 75 mm apart", 2, 75, 100),
+        ("recommended_single", "Single", 1, 0, 25))]
 
 
 def make_recommended(p):
     s = p["sizes"]
-    make("keyhole", "keyhole", p, spacing=p["spacing"])
-    make("mount", "row_mount", p, spacing=p["spacing"], hole_d=s["hole_d"], slot_w=s["slot_w"], wall_t=s["wall_t"], max_depth=s["wall_t"] + s["room"])
-    make("guide", "drill_guide", p, posts=2, ring_d=p["spacing"])
-    if p["spacing"] == 100:
-        make("test", "fit_test", p, hole_d=s["hole_d"], slot_w=s["slot_w"], wall_t=s["wall_t"], max_depth=s["wall_t"] + s["room"])
+    spacing = {"spacing": p["spacing"]} if p["posts"] == 2 else {}
+    keyhole = {k: s[k] for k in ("hole_d", "slot_w", "wall_t")} | {"max_depth": s["wall_t"] + s["room"]}
+    make("keyhole", "keyhole", p, posts=p["posts"], **spacing)
+    make("mount", "row_mount", p, posts=p["posts"], **spacing, **keyhole)
+    if p["posts"] == 2:
+        make("guide", "drill_guide", p, posts=2, ring_d=p["spacing"])
+    else:
+        make("test", "fit_test", p, **keyhole)   # the same post in all of them
+
+
+def recommended_view(p):
+    """The whole back of the smallest object that hides the mount, to scale"""
+    s, k, above, below = p["sizes"], 2.8, 10, 70   # k is pixels per mm. above and below are from the top end of the slots
+    left, top = 40, 48
+    w, h = p["width"] * k, (above + below) * k
+    cx, slot = left + w / 2, top + above * k
+    hole = slot + s["slot_l"] * k
+    xs = [cx + d * p["spacing"] * k for d in ((-0.5, 0.5) if p["posts"] == 2 else (0,))]
+    out = f'<rect x="{left}" y="{top}" width="{w:.1f}" height="{h:.1f}" rx="6"/>'
+    plate = slot - 4 * k   # a row mount starts 4 mm above the slots and is 60 mm tall, with strips 12 mm longer
+    for x in xs:
+        out += f'<rect class="faint" x="{x - 11.5 * k:.1f}" y="{plate:.1f}" width="{23 * k:.1f}" height="{60 * k:.1f}" rx="4"/>'
+        out += f'<rect class="faint" x="{x - 9.5 * k:.1f}" y="{plate + 2 * k:.1f}" width="{19 * k:.1f}" height="{70 * k:.1f}"/>'
+        out += keyhole(x, hole, s["hole_d"] * k, s["slot_w"] * k, s["slot_l"] * k)
+        out += f'<path class="centre" d="M{x:.1f} {top - 6}V{top + h + (26 if len(xs) == 2 else 6):.1f}"/>'
+    if len(xs) == 2:
+        out += f'<path class="faint" d="M{xs[0] + 11.5 * k:.1f} {plate:.1f}H{xs[1] - 11.5 * k:.1f}M{xs[0] + 11.5 * k:.1f} {plate + 10 * k:.1f}H{xs[1] - 11.5 * k:.1f}"/>'
+        out += across(*xs, top + h + 26, f"{p['spacing']:g} mm between centres")
+    out += f'<path class="centre" d="M{left - 6} {hole:.1f}H{left + w + 6:.1f}"/>'
+    out += across(left, left + w, 22, f"{p['width']:g} mm or wider")
+    out += f'<path class="faint" d="M{xs[-1]:.1f} {slot:.1f}H{left + w + 22:.1f}M{left + w:.1f} {top + h:.1f}h22"/>'
+    out += down(slot, top + h, left + w + 18, f"{below} mm") + f'<text x="{left + w + 27:.1f}" y="{(slot + top + h) / 2 + 22:.1f}">or more</text>'
+    full = left + w + 90
+    return (f'<figure><svg style="width: {full / 16:.1f}rem" viewBox="0 0 {full:.0f} {top + h + 36:.0f}" role="img" aria-label="The back of the object. {p["name"]}">{out}</svg>'
+            f'<figcaption><b>{p["name"]}</b></figcaption></figure>')
 
 
 def arrangement(p):
@@ -743,7 +776,7 @@ def site(products):
     for name, title in (("custom", "Make your own"), ("howto", "How to"), ("about", "About"), ("alternatives", "Alternatives"), ("positions", "Where keyholes sit"), ("screws", "Screws makers ask for"), ("spacings", "Common spacings"), ("recommended", "Recommended keyhole"), ("contribute", "Contribute")):
         body = (ROOT / "web" / f"{name}.html").read_text(encoding="utf-8")
         for mark, value in (("@REPO@", REPO), ("@OPTIONS@", options), ("@SCREWS@", presets), ("@POSITIONS@", positions(products)),
-                            ("@MAKER_SCREWS@", screw_rows), ("@ISO_HEADS@", iso_heads), ("@SPACINGS@", spacings(products))):
+                            ("@MAKER_SCREWS@", screw_rows), ("@ISO_HEADS@", iso_heads), ("@SPACINGS@", spacings(products)), ("@RECOMMENDED@", "\n".join(recommended_view(p) for p in recommended()))):
             body = body.replace(mark, value)
         (SITE / f"{name}.html").write_text(page(f"{title} - keyhole-mounts", body, here=f"{name}.html"), encoding="utf-8")
     (SITE / "index.html").write_text(index(products), encoding="utf-8")
